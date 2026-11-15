@@ -1,0 +1,284 @@
+# Japanese From Zero Study Workflows
+
+This workspace supports two tasks using the user's subscribed Japanese From Zero (JFZ) lessons: extracting useful vocabulary into low-friction Anki material, and creating concise per-lesson grammar references.
+
+## Vocabulary process trigger
+
+Treat either standalone command `Process start` or `start process` (case-insensitive) as the user's request to run the JFZ vocabulary extraction workflow for the lesson currently open in Safari: inspect all relevant instructional sections, skip Quiz and Hiragana sections, select and prioritize vocabulary, create or update the lesson TSV, validate its Anki formatting and priority-subdeck routing, and report the outcome. The user will import the TSV into Anki themselves by default.
+
+Do not trigger the workflow when the phrase is merely being discussed, quoted, documented, or used as an example. Start only when the user issues it as an operative command. If the open lesson identity cannot be determined safely from Safari, inspect the visible page/URL before proceeding rather than guessing.
+
+## Grammar-summary workflow
+
+This workflow is separate from the vocabulary/Anki workflow and runs only when the user asks for lesson grammar summaries.
+
+For each requested numbered lesson:
+
+1. Confirm the course and lesson from the overview or current URL.
+2. Inspect the `Grammar` section and the `Q&A` section when one exists. These are the default content sources for both grammar explanations and exercise formats.
+3. Skip and do not open `New Words`, `New Phrases`, any other `New X` section, `Hiragana`, `Culture Clip`, `Cool Tools`, and `Lesson Quiz`. A Lesson Quiz is assessment material and must never be used to derive grammar notes or exercise patterns.
+4. Do not inspect every page merely because it appears on the lesson overview. An unfamiliar section is not automatically in scope; inspect it only when its label clearly indicates grammar instruction or grammar practice. Otherwise skip it and report any material uncertainty.
+5. Within Grammar and Q&A, capture the taught rules, structures, distinctions, examples, and recurring exercise formats. Observe interactive exercises without answering, submitting, or changing lesson progress.
+6. Create or update one Markdown file per lesson at `grammars/jfz<course-number>-lesson-<lesson-id>.md`.
+
+Keep each file brief but complete. For every grammar unit, include its use, structure, essential nuance, and one or two concrete examples from the lesson. End with `Exercise patterns`: describe each recurring prompt format and include one concrete example drawn only from Grammar or Q&A. Do not generate a full exercise set or invent additional questions. If those sections contain no exercises, say so instead of borrowing material from the Lesson Quiz.
+
+Use complete kana rather than JFZ Progressive mixed kana/romaji. Preserve the lesson's meaning and avoid introducing uncertain kanji.
+
+## Vocabulary extraction objective
+
+When asked to process a JFZ lesson:
+
+1. Use Computer Use to inspect the lesson in the user's existing signed-in Safari session.
+2. Read every relevant instructional section of the specified lesson. Skip Quiz sections because they are assessment material, and skip dedicated Hiragana sections because they teach kana rather than new vocabulary. Only inspect either kind of section when the user explicitly asks, and do not otherwise change lesson progress.
+3. Extract vocabulary that actually appears within the lesson. Distinguish ordinary vocabulary, grammar/function words, terminology, and proper names.
+4. Judge study value conservatively. Prefer common, reusable beginner vocabulary over words included only as pronunciation examples.
+5. Prepare and validate an Anki-compatible UTF-8 TSV file. Do not operate Anki or import the file unless the user explicitly asks for that in the current request.
+6. Report exactly what was created/imported and any words deliberately excluded.
+
+Never attempt to bypass the subscription, authentication, access controls, or other website restrictions. Work only through the access already available in the user's open browser session.
+
+## Vocabulary selection
+
+Include words that are useful for understanding or producing beginner Japanese. A word may still be included when it is less common if the lesson explicitly teaches it, but assign an appropriate lower priority.
+
+### Phrases and component words
+
+When a lesson teaches phrases, preserve a useful fixed expression or reusable conversational pattern as one complete card and tag it `type::phrase`. On the back, provide its natural English meaning and, when needed, a brief usage note; do not rely on a misleading word-for-word translation. Kanji within phrases must follow the same mandatory HTML ruby-furigana rule as individual vocabulary.
+
+Do not automatically split every phrase into cards for all of its components. Create a separate component-word card only when that word is independently useful, its intended meaning is clear in the lesson, and an equivalent card is not already present. It is acceptable to keep both the complete phrase and an independently valuable word when they teach genuinely different recall.
+
+Do not extract incidental particles, auxiliaries, honorific fragments, or other grammatical pieces merely because they occur inside a phrase. Include them separately only when the lesson explicitly teaches them as grammar or they are foundational items that merit independent study. Do not automatically turn an example sentence into a phrase card when it merely demonstrates another item; save the full sentence only when it is itself presented as a reusable expression or conversational pattern.
+
+Normally exclude:
+
+- Words appearing only inside Quiz sections, unless the user explicitly requests quiz inspection.
+- Material appearing only inside a dedicated Hiragana section, unless the user explicitly requests that section. This does not exclude ordinary hiragana-written words taught in New Words, New Phrases, Grammar, or other relevant sections.
+- Predictable compound numbers. For a counting lesson, keep the atomic building blocks (normally the primary 0-10 readings plus units such as `ひゃく` and `せん`) and pronunciation exceptions such as `さんびゃく`, `ろっぴゃく`, `はっぴゃく`, `さんぜん`, and `はっせん`. Do not create cards for regular compounds such as `じゅういち`, `にじゅう`, `にひゃく`, or arbitrary practice numbers. Do not include every alternate number reading merely because the lesson lists it; prefer the primary reusable form unless an alternate is independently useful vocabulary.
+- Isolated kana used only to demonstrate pronunciation, unless they are also a word taught by the lesson.
+- Company names and other proper names used only as sound examples.
+- Obvious loanwords/international words when they add little study value, unless the user wants exhaustive extraction.
+- Duplicate surface forms already present in the working collection, unless the new lesson adds a meaning or usage worth preserving.
+
+Keep terminology such as `漢字`, `ふりがな`, and `ローマ字` when it helps the learner use the course. Mark it independently with `type::terminology`; terminology must still receive a normal priority.
+
+The user already reads hiragana and katakana. Do not reproduce JFZ's Progressive mixed kana/romaji forms and do not add romaji as reading support. Convert Progressive spellings to complete kana.
+
+The user prefers the standard kanji spelling on the front of vocabulary cards, even when JFZ displays the word only in kana. When the kanji spelling is unambiguous and normally used, convert the lesson's kana form to that kanji spelling on the Front. Because the user cannot yet read kanji reliably, kanji must **ALWAYS** include furigana using HTML ruby markup, for example `<ruby>本<rt>ほん</rt></ruby>`. Do not use parenthetical fallbacks such as `本（ほん）`, and never place bare kanji on a card front, back, example sentence, or other study-facing text. Every kanji-bearing Front must be audited before import to ensure all kanji are enclosed by `<ruby>...</ruby>` with a corresponding `<rt>` reading. Use a kana-only front when the word is normally written in kana, has no standard kanji form, or the intended kanji is uncertain. Kana-only words need no duplicate reading annotation.
+
+When adding kanji that the current JFZ display shows only in kana, preserve the lesson/source metadata so the card does not imply that JFZ explicitly taught that kanji. If the standard spelling is ambiguous, keep the exact full-kana lesson form rather than guessing a kanji spelling.
+
+## Priority system
+
+Every imported note must have exactly one priority:
+
+- `high`: common, broadly reusable, foundational, or directly important to the lesson.
+- `medium`: useful but less urgent; familiar international vocabulary; or helpful course terminology.
+- `low`: uncommon, narrow, or mainly present as a pronunciation/example word.
+
+Do not use `terminology` as a priority. Type and priority are separate dimensions.
+
+Represent priority both:
+
+- Visibly on the back of the card as `Priority: high|medium|low`.
+- As an Anki tag: `priority::high`, `priority::medium`, or `priority::low`.
+
+Use additional hierarchical tags where applicable:
+
+- `jfz::course1`
+- `jfz::lesson-a`
+- `type::terminology`, `type::grammar`, or another genuinely useful type
+
+Use three priority subdecks beneath one parent deck so new cards are introduced by priority without repeated repositioning:
+
+- `Japanese From Zero::1 High`
+- `Japanese From Zero::2 Medium`
+- `Japanese From Zero::3 Low`
+
+The user studies only the parent `Japanese From Zero` deck. Keep the `priority::*` tags as searchable metadata even though deck placement now controls new-card priority. The parent should contain no cards.
+
+## File conventions
+
+Save generated source files in this workspace. Use one file per lesson unless the user asks for a combined export.
+
+Filename pattern:
+
+`jfz<course-number>-lesson-<lesson-id>.tsv`
+
+Example:
+
+`jfz1-lesson-a.tsv`
+
+Use UTF-8 tab-separated text. Use the user's `Basic` note type with fields `Front`, `Back`, `TTS`, and `Audio`, and export five TSV columns:
+
+1. `Front` -> Anki `Front` (existing learner-facing Japanese with HTML ruby/furigana; preserve display behavior)
+2. `Back` -> Anki `Back` (existing compact HTML answer)
+3. `TTS` -> Anki `TTS` (plain Japanese for HyperTTS; not displayed to the learner)
+4. `Tags` -> Anki tags
+5. `Deck` -> the priority subdeck matching the note's `priority::*` tag
+
+Recommended preamble:
+
+```text
+#separator:Tab
+#html:true
+#notetype:Basic
+#tags column:4
+#deck column:5
+#columns:Front	Back	TTS	Tags	Deck
+```
+
+Do not add a normal header row beneath this preamble; `#columns` provides column labels without creating a flashcard.
+
+Keep the existing answer formatting as compact HTML. Preserve Reading, Meaning, JFZ form, Usage, Lesson, Priority, and any other existing metadata when applicable:
+
+```html
+<b>Reading:</b> ほん<br><b>Meaning:</b> book<br><b>Lesson:</b> JFZ1-A<br><b>Priority:</b> high
+```
+
+Example data row, with literal tab characters between the five columns:
+
+```text
+<ruby>本<rt>ほん</rt></ruby>	<b>Reading:</b> ほん<br><b>Meaning:</b> book<br><b>Lesson:</b> JFZ1-A<br><b>Priority:</b> high	本	jfz::course1 jfz::lesson-a priority::high	Japanese From Zero::1 High
+```
+
+Keep the first field stable across exports because Anki uses it to identify duplicates during updates. Do not casually change punctuation, spelling, or reading annotations in that field after import.
+
+### TTS and Audio
+
+Generate a nonempty `TTS` value for every card: the exact Japanese text to be sent to ElevenLabs through HyperTTS. Use plain Japanese only, with no HTML, ruby/rt tags, English, romaji, explanations, or metadata. Preserve natural Japanese punctuation for rhythm, pauses, and intonation.
+
+Preserve normal Japanese orthography and kanji when they provide useful lexical/contextual information. Remove ruby markup and its reading annotations to recover the written text; do not mechanically substitute every kanji with its kana reading. If the intended pronunciation is genuinely ambiguous without sufficient context, replace only the ambiguous portion with kana, using the lesson's intended reading.
+
+Examples (`Front` -> `TTS`):
+
+- `<ruby>犬<rt>いぬ</rt></ruby>` -> `犬`
+- `<ruby>分<rt>わ</rt></ruby>かりますか` -> `分かりますか`
+- `もう<ruby>一度<rt>いちど</rt></ruby><ruby>言<rt>い</rt></ruby>ってください` -> `もう一度言ってください`
+- `<ruby>何<rt>なに</rt></ruby>` -> `なに`
+- `<ruby>何<rt>なん</rt></ruby>ですか` -> `何ですか`
+
+For patterns, omit placeholder marks such as `～` without inventing filler words. For alternative forms/readings, use the lesson's primary form for one utterance and preserve the alternatives in Front/Back. Make ambiguous isolated particle/counter readings explicit (for example, topic `は` -> `わ`, counter `～人` -> `じん`).
+
+`Audio` is reserved exclusively for HyperTTS. Codex must not populate or modify it, generate audio filenames, `[sound:...]` tags, URLs, or audio data. Do not include Audio even as a blank TSV column; leave it unmapped during imports so future updates cannot overwrite generated audio.
+
+Validate five columns on every data row, a nonempty plain-Japanese TTS value, unchanged Front/Back/tags/deck on format-only updates, and the existing ruby and priority-routing requirements. No Audio column is permitted.
+
+## Anki import procedure
+
+The user prefers to handle Anki imports manually because automating the Anki UI has been tedious and unreliable. Completing a normal JFZ lesson process means delivering the validated TSV file, not opening or changing Anki. Use Computer Use with Anki only when the user explicitly requests that Codex perform the import or another Anki operation.
+
+When handing off the first TSV after the user resumes this workflow, or whenever the user says they have forgotten the process, include a concise manual import reminder with the exact generated file path. After that, do not repeat the full instructions on every run unless requested.
+
+The study target is the parent deck `Japanese From Zero`, with cards stored in its `1 High`, `2 Medium`, and `3 Low` priority subdecks.
+
+Configure the parent deck with `New Card Gather Order: Deck`. Use `New Card Sort Order: Order gathered`; the tested `Card type, then order gathered` setting is equivalent while every note produces only the single Basic recognition card. Set the parent's `New cards/day` to the user's desired total daily allowance. Set each priority subdeck's own new-card allowance high enough not to constrain gathering. When studying the parent, Anki exhausts available High cards first, then fills the remaining daily allowance from Medium, then Low. Due reviews and learning cards remain scheduler-driven across all subdecks.
+
+Current verified Anki state: the shared `Default` preset already uses `Deck` gathering, `Card type, then order gathered`, sequential insertion, and a 20-card daily new limit. This works for the present Basic-note priority hierarchy. The preset is also used by the user's unrelated Italian deck, so do not modify this shared preset merely to rename the equivalent sort choice or change the JFZ daily limit. If JFZ later needs different settings, create/clone a dedicated JFZ preset and apply it deliberately to the parent and relevant subdecks.
+
+The TSV preamble can cause Anki to create the deck automatically; creating it separately is usually unnecessary. In the tested macOS Anki version, use `File > Import...` because the bottom `Import File` and `Create Deck` controls can open dialogs that are poorly exposed to accessibility automation.
+
+In the file picker, `Command+Shift+G` can navigate directly to the absolute TSV path.
+
+Before importing, verify:
+
+- Separator is `Tab`.
+- `Allow HTML in fields` is enabled.
+- Note type is the user's `Basic` with `Front`, `Back`, `TTS`, and `Audio` fields.
+- Column 5 is recognized as the per-note deck destination, routing cards to the appropriate priority subdeck.
+- `Front` maps to column 1 (`Front`).
+- `Back` maps to column 2 (`Back`).
+- `TTS` maps to column 3 (`TTS`).
+- `Tags` maps to column 4 (`Tags`).
+- `Audio` is unmapped (`Nothing`); do not map a blank column to it.
+- Existing notes are set to `Update` when re-importing corrected material.
+
+The `#columns` directive labels columns but did not automatically produce the correct Back/Tags mapping in the tested Anki version. Always inspect Front/Back/TTS/Tags/Deck mapping and confirm Audio is unmapped before pressing Import.
+
+After import, verify the import summary and visually confirm the deck's new-card count. Do not sync Anki unless the user explicitly requests it, since syncing transmits changes to AnkiWeb.
+
+### Efficient Anki UI playbook
+
+Use this sequence for repeatable imports and updates:
+
+1. If Anki's Browse window is open, close only that window to return to the main window. Do not edit notes individually when a TSV update can do the job.
+2. Open Import with `Command+Shift+I`. This was more reliable than clicking the bottom `Import File` control.
+3. In the macOS file chooser, press `Command+Shift+G` immediately. Set the path field to the absolute TSV path, such as `/Users/zekumoru/fromzero/jfz1-lesson-a.tsv`, and press Return.
+4. Returning from `Go to Folder` selects the file. Fetch fresh UI state, verify that the intended TSV row is selected and that the `Open` button is enabled, then click `Open`.
+5. In Anki's import screen, scroll down to `Field mapping`. Verify `Front -> 1`, `Back -> 2`, `TTS -> 3`, `Tags -> 4`, `Deck -> 5`, and `Audio -> Nothing` every time; do not assume the previous mapping persisted.
+6. Confirm `Existing notes: Update` before re-importing corrected material.
+7. Import and inspect the results. The accessibility tree may expose only `18 notes found`; use a screenshot when the added/updated/skipped counts are visually present but absent from the tree.
+8. Close the result window and verify that the deck did not unexpectedly gain cards after an update. Do not treat the deck list's `New` number as the total collection size: Anki caps that display at the deck's daily new-card limit (20 in the current setup). Use the import summary or Browse note count for total added cards.
+
+Avoid these unreliable paths:
+
+- Do not create the deck separately before importing. The TSV `#deck` directive creates it.
+- Do not type a deck name after clicking `Create Deck` unless a visible, freshly inspected text field is present. In testing, text sent to an unexposed modal was interpreted as Anki shortcuts and opened the Add window.
+- Do not rely on accessibility clicks against file-list rows when the macOS chooser has horizontally scrolled or stale indices. Prefer `Command+Shift+G` with the absolute file path.
+- Do not send `Command+Shift+G` until the actual macOS file chooser is open; otherwise keystrokes and path characters can trigger unrelated Anki shortcuts.
+- Do not reuse element indices after any click, scroll, menu opening, or window change. Fetch fresh application state first.
+- In a mapping popover, the desired column can be visually or accessibly omitted below the focused column. Use `Down`, then `Return` as needed, and verify the selected column label instead of repeatedly reopening the menu; Tags is now `4: Tags`.
+- The main-window `Browse` control can trigger a transient Computer Use `noWindowsAvailable` error during the secondary-window transition. Anki app targeting may also re-raise the main window even when Browse is foreground and the main window was manually minimized. This is a control/accessibility failure, not an Anki database error. Retry a fresh state once. If Browse still cannot remain exposed, do not send blind destructive keystrokes: ask the user to search the exact lesson tag, verify the result count, select all, and delete manually; then automate the replacement import through the reliable main-window flow.
+
+Changing the first field in a TSV causes Anki to treat the row as a new note instead of an update. When retrofitting mandatory HTML ruby onto already imported fronts, do not simply re-import changed first fields because that creates duplicates. Use a deliberate migration: either edit the existing Anki notes while preserving their identities, or—after warning that scheduling history will be lost—delete and cleanly re-import the affected cards. Ask the user before any destructive delete/replace operation.
+
+## JFZ website navigation playbook
+
+Use the user's already-open, authenticated Safari session. Start with a fresh full accessibility state for Safari and confirm the current course/lesson URL before acting.
+
+Observed URL structure:
+
+- Lesson overview: `https://www.fromzero.com/courses/jfz1/A`
+- Instructional section 1: `https://www.fromzero.com/courses/jfz1/A/1`
+- Instructional section 2: `https://www.fromzero.com/courses/jfz1/A/2`
+- Quiz section: `https://www.fromzero.com/courses/jfz1/A/3`
+
+Generalize the course and lesson identifiers when moving to later material. Prefer visible overview buttons and previous/next lesson links. If direct navigation is necessary, use only a URL derived from the confirmed current JFZ structure; do not guess unrelated routes.
+
+The lesson overview exposes numbered section buttons in the accessibility tree. For vocabulary extraction, skip any labeled `Lesson Quiz` or `Hiragana` and inspect the remaining relevant instructional sections. For grammar summaries, follow the narrower Grammar/Q&A-only scope above and do not open the listed excluded sections. On an instructional page, a single full accessibility read may include headings, explanatory prose, example tables, Japanese text, translations, and bottom navigation even when not all content is visible onscreen. Extract from that tree before scrolling.
+
+For long pages, Safari may report a partial accessibility range such as `showing 0-118 of 323 items`, and scrolling may change the scrollbar without changing the returned text range. When this occurs:
+
+- Scroll Safari's outer page `scroll area`, not an embedded YouTube/video scroll area or the HTML-content node.
+- Fetch fresh state after scrolling; never reuse old indices.
+- Use `End` or a screenshot only to establish whether content remains below; do not repeatedly scroll when the tree is static.
+- Follow the page's bottom navigation link to the next instructional section when it is exposed.
+- Do not play embedded videos or audio merely to search for vocabulary; prefer the lesson's written examples and translations unless the user explicitly requests audiovisual extraction.
+
+Do not change the JFZ Version Selector for extraction. The user's account may be displaying Progressive mode, but the exported cards must normalize mixed Progressive forms to complete kana and add furigana to kanji according to this file's reading-level rules.
+
+When reading JFZ examples, keep the exact lesson form and translation in extraction notes. Standard kanji spellings may be added to cards only when unambiguous; otherwise retain full kana. Do not treat standalone sounds, pronunciation-table syllables, YouTube titles, company names, footer text, or navigation labels as vocabulary merely because they appear in the accessibility tree.
+
+## Current test artifact and lessons learned
+
+`jfz1-lesson-a.tsv` is the first test export. It imported 18 notes into `Japanese From Zero` using the Basic note type.
+
+The test demonstrated that the complete workflow is viable:
+
+JFZ lesson inspection -> vocabulary selection -> priority/type tagging -> TSV generation -> Anki deck creation -> card import.
+
+Known limitations of the simple Basic-note approach:
+
+- Reading, meaning, lesson, and priority are stored together as HTML on the Back rather than as independently searchable fields.
+- The learner already knows hiragana and katakana, so Progressive kana/romaji scaffolding is neither needed nor desired. Kanji must still include furigana.
+- It generates recognition cards only. Do not add reverse/production cards by default because they double the review load.
+- TTS is plain Japanese in a separate hidden field; Audio remains unmapped and is populated exclusively by HyperTTS. Do not copy or download lesson audio unless the user requests it and usage is permitted.
+- A richer custom `JFZ Vocabulary` note type could add separate fields later, but requires one-time Anki setup and a migration decision.
+
+The first test mistakenly treated terminology as a replacement for priority. Correct this in future exports: every word receives high/medium/low, with terminology represented separately as a type tag. If revising the existing test file, use:
+
+- `漢字`: high + `type::terminology`
+- `ふりがな`: medium + `type::terminology`
+- `ローマ字`: medium + `type::terminology`
+
+## Reporting
+
+After each run, tell the user:
+
+- Which lesson and sections were inspected.
+- How many vocabulary notes were selected.
+- Which file was created or updated.
+- That the TSV is ready for the user's import. If Anki work was explicitly requested, state whether Anki was changed and how many notes were added, updated, or skipped.
+- On the first handoff after the workflow is resumed, or when requested, include the concise manual Anki import steps and the exact TSV path.
+- Any questionable exclusions or priority judgments worth reviewing.
+- Any limitation encountered, especially incomplete page access, hidden quiz content, ambiguous spellings, import mapping issues, or missing audio.
