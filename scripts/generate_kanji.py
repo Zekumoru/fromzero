@@ -119,6 +119,17 @@ def animated_svg(char):
             "attributeName": "stroke-dashoffset", "from": "1", "to": "0",
             "begin": begin, "dur": "320ms", "fill": "freeze",
         })
+
+    numbers = original.find(f"{{{SVG_NS}}}g[@id='kvg:StrokeNumbers_{codepoint}']")
+    if numbers is not None:
+        labels = ET.SubElement(svg, "g", id="stroke-numbers", attrib={
+            "font-family": "sans-serif", "font-size": "8", "fill": "#555",
+            "stroke": "#fff", "stroke-width": "1", "stroke-linejoin": "round",
+            "paint-order": "stroke",
+        })
+        for number in numbers.findall(f"{{{SVG_NS}}}text"):
+            ET.SubElement(labels, "text", transform=number.attrib["transform"]).text = number.text
+
     ET.indent(svg)
     return ET.tostring(svg, encoding="unicode") + "\n"
 

@@ -35,6 +35,8 @@ If the target kanji appears only in compound ruby, keep one example with the ori
 
 When using `--kanji`, include the existing cards from every lesson TSV the run will rewrite, alongside the kanji being created or updated. The generator replaces affected lesson TSVs.
 
+Show KanjiVG's stroke numbers near the start of each stroke, using the original label positions. Keep the numbers visible throughout the animation, including during click-to-replay.
+
 Use the `JFZ Kanji` note type with `Front` and `Back` fields. The kanji TSV uses `#notetype:JFZ Kanji` and four columns in order: `Front`, `Back`, `Tags`, `Deck`.
 
 ## Vocabulary extraction objective

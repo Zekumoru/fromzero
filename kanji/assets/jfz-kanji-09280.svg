@@ -77,4 +77,20 @@
       </path>
     </g>
   </g>
+  <g font-family="sans-serif" font-size="8" fill="#555" stroke="#fff" stroke-width="1" stroke-linejoin="round" paint-order="stroke" id="stroke-numbers">
+    <text transform="matrix(1 0 0 1 24.50 21.13)">1</text>
+    <text transform="matrix(1 0 0 1 38.50 23.50)">2</text>
+    <text transform="matrix(1 0 0 1 25.50 40.50)">3</text>
+    <text transform="matrix(1 0 0 1 7.38 59.62)">4</text>
+    <text transform="matrix(1 0 0 1 23.00 51.50)">5</text>
+    <text transform="matrix(1 0 0 1 8.25 71.50)">6</text>
+    <text transform="matrix(1 0 0 1 36.50 65.50)">7</text>
+    <text transform="matrix(1 0 0 1 8.50 97.50)">8</text>
+    <text transform="matrix(1 0 0 1 55.50 19.50)">9</text>
+    <text transform="matrix(1 0 0 1 58.24 31.39)">10</text>
+    <text transform="matrix(1 0 0 1 58.50 45.19)">11</text>
+    <text transform="matrix(1 0 0 1 45.50 28.50)">12</text>
+    <text transform="matrix(1 0 0 1 84.75 47.13)">13</text>
+    <text transform="matrix(1 0 0 1 60.50 57.50)">14</text>
+  </g>
 </svg>

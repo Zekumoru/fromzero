@@ -37,4 +37,12 @@
       </path>
     </g>
   </g>
+  <g font-family="sans-serif" font-size="8" fill="#555" stroke="#fff" stroke-width="1" stroke-linejoin="round" paint-order="stroke" id="stroke-numbers">
+    <text transform="matrix(1 0 0 1 29.50 24.50)">1</text>
+    <text transform="matrix(1 0 0 1 18.75 37.55)">2</text>
+    <text transform="matrix(1 0 0 1 33.50 46.50)">3</text>
+    <text transform="matrix(1 0 0 1 71.50 42.13)">4</text>
+    <text transform="matrix(1 0 0 1 49.50 41.50)">5</text>
+    <text transform="matrix(1 0 0 1 57.75 77.98)">6</text>
+  </g>
 </svg>
