@@ -17,6 +17,6 @@ Each run replaces the TSVs for lessons containing selected characters and regene
 1. Copy the SVG files inside `kanji/assets/` directly into your Anki profile's `collection.media` folder. On macOS it is under `~/Library/Application Support/Anki2/<profile>/collection.media`.
 2. In **File → Import**, select a TSV from `kanji/`. Verify **JFZ Kanji**, **Allow HTML in fields**, and **Front → 1**, **Back → 2**, **Tags → 3**, **Deck → 4**. The Deck column routes new cards to **1 High**, **2 Medium**, or **3 Low** under **Japanese From Zero Kanji**. Use **Existing notes: Update** on re-import.
 
-Each stroke is numbered near its starting point using KanjiVG's label positions. Click the kanji image to replay its stroke animation.
+The SVG background is transparent, and each stroke has a white center and black outline. The numbers use KanjiVG's original positions. Click the kanji image to replay its stroke animation.
 
 The animated SVGs are adapted from [KanjiVG](https://kanjivg.tagaini.net/) by Ulrich Apel and licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).

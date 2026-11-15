@@ -37,6 +37,8 @@ When using `--kanji`, include the existing cards from every lesson TSV the run w
 
 Show KanjiVG's stroke numbers near the start of each stroke, using the original label positions. Keep the numbers visible throughout the animation, including during click-to-replay.
 
+Use transparent SVG backgrounds. Animate each stroke's white center and black outline together so it remains readable in Anki's light and dark modes. When refreshing installed SVGs, replace them under their existing filenames so the cards continue to reference them.
+
 Use the `JFZ Kanji` note type with `Front` and `Back` fields. The kanji TSV uses `#notetype:JFZ Kanji` and four columns in order: `Front`, `Back`, `Tags`, `Deck`.
 
 ## Vocabulary extraction objective

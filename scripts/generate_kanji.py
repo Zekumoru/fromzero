@@ -100,25 +100,26 @@ def animated_svg(char):
         "https://kanjivg.tagaini.net/. Licensed under CC BY-SA 3.0: "
         "https://creativecommons.org/licenses/by-sa/3.0/"
     )
-    # Keep the dark ink legible when Anki uses a dark card background.
-    ET.SubElement(svg, "rect", width="100%", height="100%", fill="#fff")
     drawing = ET.SubElement(svg, "g", fill="none", attrib={
         "stroke-width": "3", "stroke-linecap": "round", "stroke-linejoin": "round",
     })
-    guide = ET.SubElement(drawing, "g", stroke="#bdbdbd")
-    ink = ET.SubElement(drawing, "g", stroke="#222")
+    guide = ET.SubElement(drawing, "g", stroke="#858585")
+    # Animate the wider black outline with the light ink for contrast in both modes.
+    outline = ET.SubElement(drawing, "g", stroke="#222", attrib={"stroke-width": "5"})
+    ink = ET.SubElement(drawing, "g", stroke="#fff")
     for index, stroke in enumerate(strokes):
         ET.SubElement(guide, "path", d=stroke)
-        # Normalize each path to length 1 so a full-length dash can reveal it.
-        path = ET.SubElement(ink, "path", d=stroke, pathLength="1", visibility="hidden", attrib={
-            "stroke-dasharray": "1 1", "stroke-dashoffset": "1",
-        })
         begin = f"{180 + index * 320}ms"
-        ET.SubElement(path, "set", attributeName="visibility", to="visible", begin=begin)
-        ET.SubElement(path, "animate", {
-            "attributeName": "stroke-dashoffset", "from": "1", "to": "0",
-            "begin": begin, "dur": "320ms", "fill": "freeze",
-        })
+        for layer in (outline, ink):
+            # Normalize each path to length 1 so a full-length dash can reveal it.
+            path = ET.SubElement(layer, "path", d=stroke, pathLength="1", visibility="hidden", attrib={
+                "stroke-dasharray": "1 1", "stroke-dashoffset": "1",
+            })
+            ET.SubElement(path, "set", attributeName="visibility", to="visible", begin=begin)
+            ET.SubElement(path, "animate", {
+                "attributeName": "stroke-dashoffset", "from": "1", "to": "0",
+                "begin": begin, "dur": "320ms", "fill": "freeze",
+            })
 
     numbers = original.find(f"{{{SVG_NS}}}g[@id='kvg:StrokeNumbers_{codepoint}']")
     if numbers is not None:
