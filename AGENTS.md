@@ -2,22 +2,22 @@
 
 This workspace supports three tasks using the user's subscribed Japanese From Zero (JFZ) lessons: extracting vocabulary for Anki, generating kanji cards from that vocabulary, and creating concise per-lesson grammar references.
 
-## Vocabulary process trigger
+## Lesson process trigger
 
-Treat either standalone command `Process start` or `start process` (case-insensitive) as the user's request to run the JFZ vocabulary extraction workflow for the lesson currently open in Safari: inspect all relevant instructional sections, skip Quiz and Hiragana sections, select and prioritize vocabulary, create or update the lesson TSV, validate its Anki formatting and priority-subdeck routing, and report the outcome. The user will import the TSV into Anki themselves by default.
+Treat either standalone command `Process start` or `start process` (case-insensitive) as the user's request to run vocabulary extraction, kanji card updates, and the [grammar-summary workflow](#grammar-summary-workflow) for the lesson currently open in Safari. Inspect the relevant instructional sections, skip Quiz and dedicated kana sections, create or update the lesson TSVs and grammar Markdown file, verify the exports, and report the results. The user will import the TSVs into Anki themselves by default.
 
 Do not trigger the workflow when the phrase is merely being discussed, quoted, documented, or used as an example. Start only when the user issues it as an operative command. If the open lesson identity cannot be determined safely from Safari, inspect the visible page/URL before proceeding rather than guessing.
 
 ## Grammar-summary workflow
 
-This workflow is separate from the vocabulary/Anki workflow and runs only when the user asks for lesson grammar summaries.
+This workflow runs during `Process start` and when the user asks for grammar summaries directly. A grammar-only request does not trigger vocabulary or kanji extraction.
 
-For each requested numbered lesson:
+For each requested lettered or numbered lesson:
 
 1. Confirm the course and lesson from the overview or current URL.
-2. Inspect the `Grammar` section and the `Q&A` section when one exists. These are the default content sources for both grammar explanations and exercise formats.
-3. Skip and do not open `New Words`, `New Phrases`, any other `New X` section, `Hiragana`, `Culture Clip`, `Cool Tools`, and `Lesson Quiz`. A Lesson Quiz is assessment material and must never be used to derive grammar notes or exercise patterns.
-4. Do not inspect every page merely because it appears on the lesson overview. An unfamiliar section is not automatically in scope; inspect it only when its label clearly indicates grammar instruction or grammar practice. Otherwise skip it and report any material uncertainty.
+2. Inspect `Grammar` and `Q&A` when present. Use these sections for grammar explanations, examples, and exercise patterns.
+3. For a grammar-only request, use the lesson overview to locate those sections and skip the other sections. In a full lesson run, the vocabulary workflow can still inspect its own instructional sources. Never use the Lesson Quiz to derive grammar notes or exercise patterns.
+4. If the overview lists neither `Grammar` nor `Q&A`, create a short grammar file recording that the lesson has no material in scope and no grammar exercise patterns.
 5. Within Grammar and Q&A, capture the taught rules, structures, distinctions, examples, and recurring exercise formats. Observe interactive exercises without answering, submitting, or changing lesson progress.
 6. Create or update one Markdown file per lesson at `grammars/jfz<course-number>-lesson-<lesson-id>.md`.
 
@@ -51,7 +51,8 @@ When asked to process a JFZ lesson:
 4. Judge study value conservatively. Prefer common, reusable beginner vocabulary over words included only as pronunciation examples.
 5. Prepare and validate an Anki-compatible UTF-8 TSV file. Do not operate Anki or import the file unless the user explicitly asks for that in the current request.
 6. Check each selected word's kanji and create missing cards or add uncovered readings as described in [Kanji card readings](#kanji-card-readings).
-7. Report what was created or updated, including kanji cards and readings, and any words deliberately excluded.
+7. Create or update the lesson grammar file using the [grammar-summary workflow](#grammar-summary-workflow).
+8. Report the TSV and grammar files, kanji cards and readings created or updated, and any words deliberately excluded.
 
 Never attempt to bypass the subscription, authentication, access controls, or other website restrictions. Work only through the access already available in the user's open browser session.
 
@@ -74,7 +75,7 @@ Normally exclude:
 - Predictable compound numbers. For a counting lesson, keep the atomic building blocks (normally the primary 0-10 readings plus units such as `ひゃく` and `せん`) and pronunciation exceptions such as `さんびゃく`, `ろっぴゃく`, `はっぴゃく`, `さんぜん`, and `はっせん`. Do not create cards for regular compounds such as `じゅういち`, `にじゅう`, `にひゃく`, or arbitrary practice numbers. Do not include every alternate number reading merely because the lesson lists it; prefer the primary reusable form unless an alternate is independently useful vocabulary.
 - Isolated kana used only to demonstrate pronunciation, unless they are also a word taught by the lesson.
 - Company names and other proper names used only as sound examples.
-- Obvious loanwords/international words when they add little study value, unless the user wants exhaustive extraction.
+- Obvious loanwords/international words outside Vocabulary Groups when they add little study value, unless the user wants exhaustive extraction.
 - Duplicate surface forms already present in the working collection, unless the new lesson adds a meaning or usage worth preserving.
 
 Keep terminology such as `漢字`, `ふりがな`, and `ローマ字` when it helps the learner use the course. Mark it independently with `type::terminology`; terminology must still receive a normal priority.
@@ -86,6 +87,8 @@ The user prefers the standard kanji spelling on the front of vocabulary cards, e
 When adding kanji that the current JFZ display shows only in kana, preserve the lesson/source metadata so the card does not imply that JFZ explicitly taught that kanji. If the standard spelling is ambiguous, keep the exact full-kana lesson form rather than guessing a kanji spelling.
 
 ## Priority system
+
+Include the entries taught in a `Vocabulary Groups` section and assign them `high` priority, including familiar loanwords. Apply the usual duplicate rule so a word with the same meaning keeps one card.
 
 Every imported note must have exactly one priority:
 
@@ -252,7 +255,7 @@ Observed URL structure:
 
 Generalize the course and lesson identifiers when moving to later material. Prefer visible overview buttons and previous/next lesson links. If direct navigation is necessary, use only a URL derived from the confirmed current JFZ structure; do not guess unrelated routes.
 
-The lesson overview exposes numbered section buttons in the accessibility tree. For vocabulary extraction, skip any labeled `Lesson Quiz` or `Hiragana` and inspect the remaining relevant instructional sections. For grammar summaries, follow the narrower Grammar/Q&A-only scope above and do not open the listed excluded sections. On an instructional page, a single full accessibility read may include headings, explanatory prose, example tables, Japanese text, translations, and bottom navigation even when not all content is visible onscreen. Extract from that tree before scrolling.
+The lesson overview exposes numbered section buttons in the accessibility tree. For vocabulary extraction, skip any labeled `Lesson Quiz` or `Hiragana` and inspect the remaining relevant instructional sections. For grammar-only requests, follow the narrower Grammar/Q&A scope above. On an instructional page, a single full accessibility read may include headings, explanatory prose, example tables, Japanese text, translations, and bottom navigation even when not all content is visible onscreen. Extract from that tree before scrolling.
 
 For long pages, Safari may report a partial accessibility range such as `showing 0-118 of 323 items`, and scrolling may change the scrollbar without changing the returned text range. When this occurs:
 
