@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Generate Anki kanji notes and animated KanjiVG media from JFZ vocabulary."""
+
+import argparse
+import csv
+from html import unescape
+from pathlib import Path
+import re
+import unicodedata
+from urllib.request import urlopen
+import xml.etree.ElementTree as ET
+
+
+ROOT = Path(__file__).resolve().parents[1]
+KANJIVG_REV = "610091ce618cf757ed1357a8954cd65283e015d6"
+KANJIVG_URL = f"https://raw.githubusercontent.com/KanjiVG/kanjivg/{KANJIVG_REV}/kanji"
+SVG_NS = "http://www.w3.org/2000/svg"
+PRIORITIES = ("high", "medium", "low")
+COLUMNS = ("Front", "Back", "Tags", "Deck")
+
+
+def is_kanji(char):
+    return char == "〇" or unicodedata.name(char, "").startswith(
+        ("CJK UNIFIED IDEOGRAPH-", "CJK COMPATIBILITY IDEOGRAPH-")
+    )
+
+
+def lesson_order(path):
+    course, lesson = re.fullmatch(r"jfz(\d+)-lesson-([a-z]+|\d+)", path.stem).groups()
+    # Lettered introductory lessons precede numbered lessons in each course.
+    return (int(course), 1, int(lesson)) if lesson.isdigit() else (int(course), 0, lesson)
+
+
+def read_vocabulary(directory):
+    cards = {}
+    for path in sorted(directory.glob("jfz*-lesson-*.tsv"), key=lesson_order):
+        with path.open(encoding="utf-8", newline="") as source:
+            rows = csv.reader((line for line in source if not line.startswith("#")), delimiter="\t")
+            for front, back, *_ in rows:
+                # Find characters in the word itself, not in its reading or usage notes.
+                word = unescape(re.sub(r"<rt>[^<]*</rt>|<[^>]+>", "", front))
+                kanji = dict.fromkeys(char for char in word if is_kanji(char))
+                if not kanji:
+                    continue
+                fields = dict(re.findall(r"<b>([^<]+):</b> (.*?)(?=<br>|$)", back))
+                priority = PRIORITIES.index(fields["Priority"])
+                for char in kanji:
+                    card = cards.setdefault(char, {
+                        "file": path.name,
+                        "lesson": fields["Lesson"],
+                        "priority": priority,
+                        "examples": {},
+                    })
+                    card["priority"] = min(card["priority"], priority)
+                    card["examples"][front, fields["Meaning"]] = None
+    return cards
+
+
+def reading_examples(char, entries):
+    ruby = re.compile(rf"<ruby>{re.escape(char)}<rt>([^<]+)</rt></ruby>")
+    covered = set()
+    examples = []
+    for word, meaning in entries:
+        readings = {reading for annotation in ruby.findall(word) for reading in annotation.split("／")}
+        new_readings = readings - covered
+        if not new_readings:
+            continue
+
+        def omit_covered_alternatives(match):
+            alternatives = match[1].split("／")
+            remaining = [reading for reading in alternatives if reading in new_readings]
+            if remaining and len(remaining) < len(alternatives):
+                return f"<ruby>{char}<rt>{'／'.join(remaining)}</rt></ruby>"
+            return match[0]
+
+        examples.append(f"{ruby.sub(omit_covered_alternatives, word)} ({meaning})")
+        covered.update(new_readings)
+
+    if not examples:
+        # A compound's furigana gives the word's reading, not each character's.
+        word, meaning = next(iter(entries))
+        examples.append(f"{word} ({meaning})")
+    return "<br>".join(examples)
+
+
+def animated_svg(char):
+    codepoint = f"{ord(char):05x}"
+    url = f"{KANJIVG_URL}/{codepoint}.svg"
+    with urlopen(url, timeout=30) as response:
+        original = ET.parse(response).getroot()
+
+    paths = original.find(f"{{{SVG_NS}}}g[@id='kvg:StrokePaths_{codepoint}']")
+    strokes = [] if paths is None else [p.attrib["d"] for p in paths.iter(f"{{{SVG_NS}}}path")]
+    if not strokes:
+        raise ValueError(f"No KanjiVG strokes found for {char} ({url})")
+
+    svg = ET.Element("svg", xmlns=SVG_NS, viewBox=original.attrib["viewBox"])
+    ET.SubElement(svg, "metadata").text = (
+        f"Animated adaptation of KanjiVG ({url}), copyright Ulrich Apel, "
+        "https://kanjivg.tagaini.net/. Licensed under CC BY-SA 3.0: "
+        "https://creativecommons.org/licenses/by-sa/3.0/"
+    )
+    # Keep the dark ink legible when Anki uses a dark card background.
+    ET.SubElement(svg, "rect", width="100%", height="100%", fill="#fff")
+    drawing = ET.SubElement(svg, "g", fill="none", attrib={
+        "stroke-width": "3", "stroke-linecap": "round", "stroke-linejoin": "round",
+    })
+    guide = ET.SubElement(drawing, "g", stroke="#bdbdbd")
+    ink = ET.SubElement(drawing, "g", stroke="#222")
+    for index, stroke in enumerate(strokes):
+        ET.SubElement(guide, "path", d=stroke)
+        # Normalize each path to length 1 so a full-length dash can reveal it.
+        path = ET.SubElement(ink, "path", d=stroke, pathLength="1", visibility="hidden", attrib={
+            "stroke-dasharray": "1 1", "stroke-dashoffset": "1",
+        })
+        begin = f"{180 + index * 320}ms"
+        ET.SubElement(path, "set", attributeName="visibility", to="visible", begin=begin)
+        ET.SubElement(path, "animate", {
+            "attributeName": "stroke-dashoffset", "from": "1", "to": "0",
+            "begin": begin, "dur": "320ms", "fill": "freeze",
+        })
+    ET.indent(svg)
+    return ET.tostring(svg, encoding="unicode") + "\n"
+
+
+def write_cards(output, cards, assets):
+    media = output / "assets"
+    media.mkdir(parents=True, exist_ok=True)
+    lessons = {}
+    for char, (filename, svg) in assets.items():
+        (media / filename).write_text(svg, encoding="utf-8")
+        if char not in cards:
+            continue
+        card = cards[char]
+        lesson = card["lesson"]
+        course, lesson_id = lesson.lower().split("-", 1)
+        priority = PRIORITIES[card["priority"]]
+        examples = reading_examples(char, card["examples"])
+        # A fresh URL restarts playback while the saved media reference stays stable.
+        front = (
+            f'<img src="{filename}" width="200" style="cursor: pointer" '
+            """onclick="this.src = this.src.split('?')[0] + '?replay=' + Date.now()">"""
+        )
+        back = (
+            f"<b>Lesson:</b> {lesson}<br><b>Readings:</b><br>{examples}"
+            f"<br><b>Priority:</b> {priority}"
+        )
+        tags = f"jfz::course{course[3:]} jfz::lesson-{lesson_id} priority::{priority} type::kanji"
+        deck = f"Japanese From Zero Kanji::{card['priority'] + 1} {priority.title()}"
+        lessons.setdefault(card["file"], []).append((front, back, tags, deck))
+
+    for filename, rows in lessons.items():
+        with (output / filename).open("w", encoding="utf-8", newline="") as tsv:
+            tsv.write("#separator:Tab\n#html:true\n#notetype:JFZ Kanji\n")
+            tsv.write("#tags column:3\n#deck column:4\n")
+            tsv.write("#columns:" + "\t".join(COLUMNS) + "\n")
+            csv.writer(tsv, delimiter="\t", lineterminator="\n").writerows(rows)
+    return len(lessons)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--limit", type=int, help="generate the first N unique kanji")
+    selection.add_argument("--kanji", help="generate only these characters, e.g. 日本語")
+    args = parser.parse_args()
+    if args.limit is not None and args.limit < 1:
+        parser.error("--limit must be positive")
+    if args.kanji is not None:
+        selected = list(dict.fromkeys("".join(args.kanji.split())))
+        if not selected or any(not is_kanji(char) for char in selected):
+            parser.error("--kanji requires one or more kanji characters")
+
+    try:
+        cards = read_vocabulary(ROOT / "vocabs")
+        if not cards:
+            raise ValueError("No JFZ kanji vocabulary found in vocabs/")
+        if args.kanji is None:
+            selected = list(cards)[:args.limit]
+        assets = {
+            char: (f"jfz-kanji-{ord(char):05x}.svg", animated_svg(char))
+            for char in selected
+        }
+        lesson_count = write_cards(ROOT / "kanji", cards, assets)
+    except (OSError, ET.ParseError, ValueError, KeyError) as error:
+        raise SystemExit(f"Kanji generation failed: {error}") from error
+
+    no_examples = [char for char in selected if char not in cards]
+    print(f"Generated {len(assets)} SVGs and {len(assets) - len(no_examples)} cards in {lesson_count} lesson TSVs.")
+    if no_examples:
+        print(f"SVG only (no vocabulary examples): {''.join(no_examples)}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,12 @@
+#separator:Tab
+#html:true
+#notetype:JFZ Kanji
+#tags column:3
+#deck column:4
+#columns:Front	Back	Tags	Deck
+"<img src=""jfz-kanji-0534a.svg"" width=""200"" style=""cursor: pointer"" onclick=""this.src = this.src.split('?')[0] + '?replay=' + Date.now()"">"	<b>Lesson:</b> JFZ1-13<br><b>Readings:</b><br><ruby>半<rt>はん</rt></ruby> (half past (:30))<br><b>Priority:</b> high	jfz::course1 jfz::lesson-13 priority::high type::kanji	Japanese From Zero Kanji::1 High
+"<img src=""jfz-kanji-05348.svg"" width=""200"" style=""cursor: pointer"" onclick=""this.src = this.src.split('?')[0] + '?replay=' + Date.now()"">"	<b>Lesson:</b> JFZ1-13<br><b>Readings:</b><br><ruby>午前<rt>ごぜん</rt></ruby> (AM; morning)<br><b>Priority:</b> high	jfz::course1 jfz::lesson-13 priority::high type::kanji	Japanese From Zero Kanji::1 High
+"<img src=""jfz-kanji-06e2f.svg"" width=""200"" style=""cursor: pointer"" onclick=""this.src = this.src.split('?')[0] + '?replay=' + Date.now()"">"	<b>Lesson:</b> JFZ1-13<br><b>Readings:</b><br><ruby>空港<rt>くうこう</rt></ruby> (airport)<br><b>Priority:</b> high	jfz::course1 jfz::lesson-13 priority::high type::kanji	Japanese From Zero Kanji::1 High
+"<img src=""jfz-kanji-06388.svg"" width=""200"" style=""cursor: pointer"" onclick=""this.src = this.src.split('?')[0] + '?replay=' + Date.now()"">"	<b>Lesson:</b> JFZ1-13<br><b>Readings:</b><br><ruby>授業<rt>じゅぎょう</rt></ruby> (class; lesson)<br><b>Priority:</b> high	jfz::course1 jfz::lesson-13 priority::high type::kanji	Japanese From Zero Kanji::1 High
+"<img src=""jfz-kanji-0696d.svg"" width=""200"" style=""cursor: pointer"" onclick=""this.src = this.src.split('?')[0] + '?replay=' + Date.now()"">"	<b>Lesson:</b> JFZ1-13<br><b>Readings:</b><br><ruby>授業<rt>じゅぎょう</rt></ruby> (class; lesson)<br><b>Priority:</b> high	jfz::course1 jfz::lesson-13 priority::high type::kanji	Japanese From Zero Kanji::1 High
+"<img src=""jfz-kanji-04f11.svg"" width=""200"" style=""cursor: pointer"" onclick=""this.src = this.src.split('?')[0] + '?replay=' + Date.now()"">"	<b>Lesson:</b> JFZ1-13<br><b>Readings:</b><br><ruby>休<rt>やす</rt></ruby>み (day off; break)<br><b>Priority:</b> high	jfz::course1 jfz::lesson-13 priority::high type::kanji	Japanese From Zero Kanji::1 High

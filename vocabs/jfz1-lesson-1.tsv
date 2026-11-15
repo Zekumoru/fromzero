@@ -1,0 +1,18 @@
+#separator:Tab
+#html:true
+#notetype:JFZ Vocab
+#tags column:4
+#deck column:5
+#columns:Front	Back	TTS	Tags	Deck
+<ruby>何<rt>なに</rt></ruby>	<b>Reading:</b> なに<br><b>Meaning:</b> what?<br><b>JFZ form:</b> なに<br><b>Usage:</b> Can stand alone as “What?”; compare なん, which is used before words such as です.<br><b>Lesson:</b> JFZ1-1<br><b>Priority:</b> high	なに	jfz::course1 jfz::lesson-1 priority::high type::question-word	Japanese From Zero::1 High
+はい	<b>Reading:</b> はい<br><b>Meaning:</b> yes<br><b>Lesson:</b> JFZ1-1<br><b>Priority:</b> high	はい	jfz::course1 jfz::lesson-1 priority::high type::response	Japanese From Zero::1 High
+いいえ	<b>Reading:</b> いいえ<br><b>Meaning:</b> no<br><b>Lesson:</b> JFZ1-1<br><b>Priority:</b> high	いいえ	jfz::course1 jfz::lesson-1 priority::high type::response	Japanese From Zero::1 High
+<ruby>犬<rt>いぬ</rt></ruby>	<b>Reading:</b> いぬ<br><b>Meaning:</b> dog<br><b>JFZ form:</b> いぬ<br><b>Lesson:</b> JFZ1-1<br><b>Priority:</b> high	犬	jfz::course1 jfz::lesson-1 priority::high type::animal	Japanese From Zero::1 High
+さん	<b>Reading:</b> さん<br><b>Meaning:</b> Mr.; Ms.; Mrs.; Miss<br><b>Usage:</b> Add after another person’s name, especially when they are not close to you or are older or higher in status. Do not use it for yourself or your own family.<br><b>Lesson:</b> JFZ1-1<br><b>Priority:</b> high	さん	jfz::course1 jfz::lesson-1 priority::high type::honorific	Japanese From Zero::1 High
+<ruby>分<rt>わ</rt></ruby>かりますか	<b>Reading:</b> わかりますか<br><b>Meaning:</b> Do you understand?<br><b>JFZ form:</b> わかりますか<br><b>Lesson:</b> JFZ1-1<br><b>Priority:</b> high	分かりますか	jfz::course1 jfz::lesson-1 priority::high type::phrase register::polite	Japanese From Zero::1 High
+はい、<ruby>分<rt>わ</rt></ruby>かります	<b>Reading:</b> はい、わかります<br><b>Meaning:</b> Yes, I understand.<br><b>JFZ form:</b> はい、わかります<br><b>Lesson:</b> JFZ1-1<br><b>Priority:</b> high	はい、分かります	jfz::course1 jfz::lesson-1 priority::high type::phrase register::polite	Japanese From Zero::1 High
+いいえ、<ruby>分<rt>わ</rt></ruby>かりません	<b>Reading:</b> いいえ、わかりません<br><b>Meaning:</b> No, I don’t understand.<br><b>JFZ form:</b> いいえ、わかりません<br><b>Lesson:</b> JFZ1-1<br><b>Priority:</b> high	いいえ、分かりません	jfz::course1 jfz::lesson-1 priority::high type::phrase register::polite	Japanese From Zero::1 High
+<ruby>分<rt>わ</rt></ruby>かりません	<b>Reading:</b> わかりません<br><b>Meaning:</b> I don’t understand; I don’t know.<br><b>JFZ form:</b> わかりません<br><b>Usage:</b> Frequently used for both “I don’t understand” and “I don’t know.”<br><b>Lesson:</b> JFZ1-1<br><b>Priority:</b> high	分かりません	jfz::course1 jfz::lesson-1 priority::high type::phrase register::polite	Japanese From Zero::1 High
+もう<ruby>一度<rt>いちど</rt></ruby><ruby>言<rt>い</rt></ruby>ってください	<b>Reading:</b> もういちどいってください<br><b>Meaning:</b> Please say it again.<br><b>JFZ form:</b> もういちどいってください<br><b>Usage:</b> Ask someone to repeat what they said.<br><b>Lesson:</b> JFZ1-1<br><b>Priority:</b> high	もう一度言ってください	jfz::course1 jfz::lesson-1 priority::high type::phrase register::polite	Japanese From Zero::1 High
+もっとゆっくり<ruby>言<rt>い</rt></ruby>ってください	<b>Reading:</b> もっとゆっくりいってください<br><b>Meaning:</b> Please speak more slowly.<br><b>JFZ form:</b> もっとゆっくりいってください<br><b>Lesson:</b> JFZ1-1<br><b>Priority:</b> high	もっとゆっくり言ってください	jfz::course1 jfz::lesson-1 priority::high type::phrase register::polite	Japanese From Zero::1 High
+<ruby>何<rt>なん</rt></ruby>ですか	<b>Reading:</b> なんですか<br><b>Meaning:</b> What is it?<br><b>JFZ form:</b> なんですか<br><b>Usage:</b> なん is the form of “what” used here before です.<br><b>Lesson:</b> JFZ1-1<br><b>Priority:</b> high	何ですか	jfz::course1 jfz::lesson-1 priority::high type::phrase	Japanese From Zero::1 High

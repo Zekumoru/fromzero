@@ -1,0 +1,23 @@
+#separator:Tab
+#html:true
+#notetype:JFZ Vocab
+#tags column:4
+#deck column:5
+#columns:Front	Back	TTS	Tags	Deck
+はじめまして	<b>Reading:</b> はじめまして<br><b>Meaning:</b> Nice to meet you; how do you do? (used at a first meeting)<br><b>Lesson:</b> JFZ1-C<br><b>Priority:</b> high	はじめまして	jfz::course1 jfz::lesson-c priority::high type::phrase	Japanese From Zero::1 High
+～と<ruby>申<rt>もう</rt></ruby>します	<b>Reading:</b> ～ともうします<br><b>Meaning:</b> I am called ~; my name is ~ (humble/polite)<br><b>JFZ form:</b> (name)と もうします<br><b>Lesson:</b> JFZ1-C<br><b>Priority:</b> high	と申します	jfz::course1 jfz::lesson-c priority::high type::phrase	Japanese From Zero::1 High
+よろしくお<ruby>願<rt>ねが</rt></ruby>いします	<b>Reading:</b> よろしくおねがいします<br><b>Meaning:</b> Please treat me favorably; nice to meet you<br><b>JFZ form:</b> よろしく おねがいします<br><b>Lesson:</b> JFZ1-C<br><b>Priority:</b> high	よろしくお願いします	jfz::course1 jfz::lesson-c priority::high type::phrase	Japanese From Zero::1 High
+<ruby>何歳<rt>なんさい</rt></ruby>ですか	<b>Reading:</b> なんさいですか<br><b>Meaning:</b> How old are you?<br><b>JFZ form:</b> なんさいですか<br><b>Lesson:</b> JFZ1-C<br><b>Priority:</b> high	何歳ですか	jfz::course1 jfz::lesson-c priority::high type::phrase	Japanese From Zero::1 High
+<ruby>歳<rt>さい</rt></ruby>	<b>Reading:</b> さい<br><b>Meaning:</b> years old; age counter<br><b>JFZ form:</b> さい<br><b>Lesson:</b> JFZ1-C<br><b>Priority:</b> high	さい	jfz::course1 jfz::lesson-c priority::high type::counter	Japanese From Zero::1 High
+<ruby>一歳<rt>いっさい</rt></ruby>	<b>Reading:</b> いっさい<br><b>Meaning:</b> one year old; irregular pronunciation<br><b>JFZ form:</b> いっさい<br><b>Lesson:</b> JFZ1-C<br><b>Priority:</b> medium	一歳	jfz::course1 jfz::lesson-c priority::medium type::number type::irregular	Japanese From Zero::2 Medium
+<ruby>八歳<rt>はっさい</rt></ruby>	<b>Reading:</b> はっさい<br><b>Meaning:</b> eight years old; irregular pronunciation<br><b>JFZ form:</b> はっさい<br><b>Lesson:</b> JFZ1-C<br><b>Priority:</b> medium	八歳	jfz::course1 jfz::lesson-c priority::medium type::number type::irregular	Japanese From Zero::2 Medium
+<ruby>十歳<rt>じゅっさい</rt></ruby>	<b>Reading:</b> じゅっさい<br><b>Meaning:</b> ten years old; irregular pronunciation<br><b>JFZ form:</b> じゅっさい<br><b>Lesson:</b> JFZ1-C<br><b>Priority:</b> medium	じゅっさい	jfz::course1 jfz::lesson-c priority::medium type::number type::irregular	Japanese From Zero::2 Medium
+<ruby>二十歳<rt>はたち</rt></ruby>	<b>Reading:</b> はたち<br><b>Meaning:</b> twenty years old; special age reading<br><b>JFZ form:</b> はたち<br><b>Lesson:</b> JFZ1-C<br><b>Priority:</b> high	二十歳	jfz::course1 jfz::lesson-c priority::high type::number type::irregular	Japanese From Zero::1 High
+<ruby>臭<rt>くさ</rt></ruby>い	<b>Reading:</b> くさい<br><b>Meaning:</b> smelly; stinky<br><b>JFZ form:</b> くさい<br><b>Lesson:</b> JFZ1-C<br><b>Priority:</b> medium	臭い	jfz::course1 jfz::lesson-c priority::medium type::adjective	Japanese From Zero::2 Medium
+<ruby>名前<rt>なまえ</rt></ruby>	<b>Reading:</b> なまえ<br><b>Meaning:</b> name<br><b>JFZ form:</b> なまえ<br><b>Lesson:</b> JFZ1-C<br><b>Priority:</b> high	名前	jfz::course1 jfz::lesson-c priority::high	Japanese From Zero::1 High
+お<ruby>名前<rt>なまえ</rt></ruby>	<b>Reading:</b> おなまえ<br><b>Meaning:</b> your name; someone's name (polite)<br><b>JFZ form:</b> おなまえ<br><b>Lesson:</b> JFZ1-C<br><b>Priority:</b> high	お名前	jfz::course1 jfz::lesson-c priority::high	Japanese From Zero::1 High
+です	<b>Reading:</b> です<br><b>Meaning:</b> to be; is/am/are (polite copula)<br><b>Lesson:</b> JFZ1-C<br><b>Priority:</b> high	です	jfz::course1 jfz::lesson-c priority::high type::grammar	Japanese From Zero::1 High
+の	<b>Reading:</b> の<br><b>Meaning:</b> possessive/linking particle; 's; of<br><b>Lesson:</b> JFZ1-C<br><b>Priority:</b> high	の	jfz::course1 jfz::lesson-c priority::high type::grammar	Japanese From Zero::1 High
+は	<b>Reading:</b> は (pronounced わ as a particle)<br><b>Meaning:</b> topic-marking particle; as for ~<br><b>Lesson:</b> JFZ1-C<br><b>Priority:</b> high	わ	jfz::course1 jfz::lesson-c priority::high type::grammar	Japanese From Zero::1 High
+か	<b>Reading:</b> か<br><b>Meaning:</b> question-marking particle<br><b>Lesson:</b> JFZ1-C<br><b>Priority:</b> high	か	jfz::course1 jfz::lesson-c priority::high type::grammar	Japanese From Zero::1 High
+と	<b>Reading:</b> と<br><b>Meaning:</b> quotation/naming particle; used before もうします<br><b>Lesson:</b> JFZ1-C<br><b>Priority:</b> high	と	jfz::course1 jfz::lesson-c priority::high type::grammar	Japanese From Zero::1 High

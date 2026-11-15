@@ -1,6 +1,6 @@
 # Japanese From Zero Study Workflows
 
-This workspace supports two tasks using the user's subscribed Japanese From Zero (JFZ) lessons: extracting useful vocabulary into low-friction Anki material, and creating concise per-lesson grammar references.
+This workspace supports three tasks using the user's subscribed Japanese From Zero (JFZ) lessons: extracting vocabulary for Anki, generating kanji cards from that vocabulary, and creating concise per-lesson grammar references.
 
 ## Vocabulary process trigger
 
@@ -25,6 +25,18 @@ Keep each file brief but complete. For every grammar unit, include its use, stru
 
 Use complete kana rather than JFZ Progressive mixed kana/romaji. Preserve the lesson's meaning and avoid introducing uncertain kanji.
 
+## Kanji card readings
+
+For every vocabulary word selected from a JFZ lesson, check each kanji against the existing cards in `kanji/`. After saving the vocabulary TSV, use `scripts/generate_kanji.py` to create any missing card in its first recorded JFZ lesson. For an existing card, check whether the word supplies a reading that the card does not cover. Add one example for that reading to the existing card, keeping its Front and SVG filename stable.
+
+Keep the first example for each distinct reading explicitly attached to the target kanji in the vocabulary furigana. Add another example only when it covers a new reading. If the source lists alternate readings in one ruby annotation, leave out alternatives already covered on that card.
+
+If the target kanji appears only in compound ruby, keep one example with the original whole-word furigana and meaning. Do not infer a character's reading from an unsplit compound annotation.
+
+When using `--kanji`, include the existing cards from every lesson TSV the run will rewrite, alongside the kanji being created or updated. The generator replaces affected lesson TSVs.
+
+Use the `JFZ Kanji` note type with `Front` and `Back` fields. The kanji TSV uses `#notetype:JFZ Kanji` and four columns in order: `Front`, `Back`, `Tags`, `Deck`.
+
 ## Vocabulary extraction objective
 
 When asked to process a JFZ lesson:
@@ -34,7 +46,8 @@ When asked to process a JFZ lesson:
 3. Extract vocabulary that actually appears within the lesson. Distinguish ordinary vocabulary, grammar/function words, terminology, and proper names.
 4. Judge study value conservatively. Prefer common, reusable beginner vocabulary over words included only as pronunciation examples.
 5. Prepare and validate an Anki-compatible UTF-8 TSV file. Do not operate Anki or import the file unless the user explicitly asks for that in the current request.
-6. Report exactly what was created/imported and any words deliberately excluded.
+6. Check each selected word's kanji and create missing cards or add uncovered readings as described in [Kanji card readings](#kanji-card-readings).
+7. Report what was created or updated, including kanji cards and readings, and any words deliberately excluded.
 
 Never attempt to bypass the subscription, authentication, access controls, or other website restrictions. Work only through the access already available in the user's open browser session.
 
@@ -99,7 +112,7 @@ The user studies only the parent `Japanese From Zero` deck. Keep the `priority::
 
 ## File conventions
 
-Save generated source files in this workspace. Use one file per lesson unless the user asks for a combined export.
+Save generated vocabulary TSVs in `vocabs/`. Use one file per lesson unless the user asks for a combined export.
 
 Filename pattern:
 
@@ -107,9 +120,9 @@ Filename pattern:
 
 Example:
 
-`jfz1-lesson-a.tsv`
+`vocabs/jfz1-lesson-a.tsv`
 
-Use UTF-8 tab-separated text. Use the user's `Basic` note type with fields `Front`, `Back`, `TTS`, and `Audio`, and export five TSV columns:
+Use UTF-8 tab-separated text. Use the `JFZ Vocab` note type with fields `Front`, `Back`, `TTS`, and `Audio`, and export five TSV columns:
 
 1. `Front` -> Anki `Front` (existing learner-facing Japanese with HTML ruby/furigana; preserve display behavior)
 2. `Back` -> Anki `Back` (existing compact HTML answer)
@@ -122,7 +135,7 @@ Recommended preamble:
 ```text
 #separator:Tab
 #html:true
-#notetype:Basic
+#notetype:JFZ Vocab
 #tags column:4
 #deck column:5
 #columns:Front	Back	TTS	Tags	Deck
@@ -172,9 +185,9 @@ When handing off the first TSV after the user resumes this workflow, or whenever
 
 The study target is the parent deck `Japanese From Zero`, with cards stored in its `1 High`, `2 Medium`, and `3 Low` priority subdecks.
 
-Configure the parent deck with `New Card Gather Order: Deck`. Use `New Card Sort Order: Order gathered`; the tested `Card type, then order gathered` setting is equivalent while every note produces only the single Basic recognition card. Set the parent's `New cards/day` to the user's desired total daily allowance. Set each priority subdeck's own new-card allowance high enough not to constrain gathering. When studying the parent, Anki exhausts available High cards first, then fills the remaining daily allowance from Medium, then Low. Due reviews and learning cards remain scheduler-driven across all subdecks.
+Configure the parent deck with `New Card Gather Order: Deck`. Use `New Card Sort Order: Order gathered`; the tested `Card type, then order gathered` setting is equivalent while every note produces a single recognition card. Set the parent's `New cards/day` to the user's desired total daily allowance. Set each priority subdeck's own new-card allowance high enough not to constrain gathering. When studying the parent, Anki exhausts available High cards first, then fills the remaining daily allowance from Medium, then Low. Due reviews and learning cards remain scheduler-driven across all subdecks.
 
-Current verified Anki state: the shared `Default` preset already uses `Deck` gathering, `Card type, then order gathered`, sequential insertion, and a 20-card daily new limit. This works for the present Basic-note priority hierarchy. The preset is also used by the user's unrelated Italian deck, so do not modify this shared preset merely to rename the equivalent sort choice or change the JFZ daily limit. If JFZ later needs different settings, create/clone a dedicated JFZ preset and apply it deliberately to the parent and relevant subdecks.
+Current verified Anki state: the shared `Default` preset already uses `Deck` gathering, `Card type, then order gathered`, sequential insertion, and a 20-card daily new limit. This works for the present priority hierarchy. The preset is also used by the user's unrelated Italian deck, so do not modify this shared preset merely to rename the equivalent sort choice or change the JFZ daily limit. If JFZ later needs different settings, create/clone a dedicated JFZ preset and apply it deliberately to the parent and relevant subdecks.
 
 The TSV preamble can cause Anki to create the deck automatically; creating it separately is usually unnecessary. In the tested macOS Anki version, use `File > Import...` because the bottom `Import File` and `Create Deck` controls can open dialogs that are poorly exposed to accessibility automation.
 
@@ -184,7 +197,7 @@ Before importing, verify:
 
 - Separator is `Tab`.
 - `Allow HTML in fields` is enabled.
-- Note type is the user's `Basic` with `Front`, `Back`, `TTS`, and `Audio` fields.
+- Note type is `JFZ Vocab` with `Front`, `Back`, `TTS`, and `Audio` fields.
 - Column 5 is recognized as the per-note deck destination, routing cards to the appropriate priority subdeck.
 - `Front` maps to column 1 (`Front`).
 - `Back` maps to column 2 (`Back`).
@@ -203,7 +216,7 @@ Use this sequence for repeatable imports and updates:
 
 1. If Anki's Browse window is open, close only that window to return to the main window. Do not edit notes individually when a TSV update can do the job.
 2. Open Import with `Command+Shift+I`. This was more reliable than clicking the bottom `Import File` control.
-3. In the macOS file chooser, press `Command+Shift+G` immediately. Set the path field to the absolute TSV path, such as `/Users/zekumoru/fromzero/jfz1-lesson-a.tsv`, and press Return.
+3. In the macOS file chooser, press `Command+Shift+G` immediately. Set the path field to the absolute TSV path, such as `/Users/zekumoru/fromzero/vocabs/jfz1-lesson-a.tsv`, and press Return.
 4. Returning from `Go to Folder` selects the file. Fetch fresh UI state, verify that the intended TSV row is selected and that the `Open` button is enabled, then click `Open`.
 5. In Anki's import screen, scroll down to `Field mapping`. Verify `Front -> 1`, `Back -> 2`, `TTS -> 3`, `Tags -> 4`, `Deck -> 5`, and `Audio -> Nothing` every time; do not assume the previous mapping persisted.
 6. Confirm `Existing notes: Update` before re-importing corrected material.
@@ -251,19 +264,19 @@ When reading JFZ examples, keep the exact lesson form and translation in extract
 
 ## Current test artifact and lessons learned
 
-`jfz1-lesson-a.tsv` is the first test export. It imported 18 notes into `Japanese From Zero` using the Basic note type.
+`vocabs/jfz1-lesson-a.tsv` is the first test export. It imported 18 notes into `Japanese From Zero` before the migration to `JFZ Vocab`.
 
 The test demonstrated that the complete workflow is viable:
 
 JFZ lesson inspection -> vocabulary selection -> priority/type tagging -> TSV generation -> Anki deck creation -> card import.
 
-Known limitations of the simple Basic-note approach:
+Known limitations of the vocabulary card format:
 
 - Reading, meaning, lesson, and priority are stored together as HTML on the Back rather than as independently searchable fields.
 - The learner already knows hiragana and katakana, so Progressive kana/romaji scaffolding is neither needed nor desired. Kanji must still include furigana.
 - It generates recognition cards only. Do not add reverse/production cards by default because they double the review load.
 - TTS is plain Japanese in a separate hidden field; Audio remains unmapped and is populated exclusively by HyperTTS. Do not copy or download lesson audio unless the user requests it and usage is permitted.
-- A richer custom `JFZ Vocabulary` note type could add separate fields later, but requires one-time Anki setup and a migration decision.
+- Separating the metadata into individual fields would require changing `JFZ Vocab` and migrating existing notes.
 
 The first test mistakenly treated terminology as a replacement for priority. Correct this in future exports: every word receives high/medium/low, with terminology represented separately as a type tag. If revising the existing test file, use:
 

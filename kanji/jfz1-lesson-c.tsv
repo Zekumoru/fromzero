@@ -1,0 +1,12 @@
+#separator:Tab
+#html:true
+#notetype:JFZ Kanji
+#tags column:3
+#deck column:4
+#columns:Front	Back	Tags	Deck
+"<img src=""jfz-kanji-07533.svg"" width=""200"" style=""cursor: pointer"" onclick=""this.src = this.src.split('?')[0] + '?replay=' + Date.now()"">"	<b>Lesson:</b> JFZ1-C<br><b>Readings:</b><br>～と<ruby>申<rt>もう</rt></ruby>します (I am called ~; my name is ~ (humble/polite))<br><b>Priority:</b> high	jfz::course1 jfz::lesson-c priority::high type::kanji	Japanese From Zero Kanji::1 High
+"<img src=""jfz-kanji-09858.svg"" width=""200"" style=""cursor: pointer"" onclick=""this.src = this.src.split('?')[0] + '?replay=' + Date.now()"">"	<b>Lesson:</b> JFZ1-C<br><b>Readings:</b><br>よろしくお<ruby>願<rt>ねが</rt></ruby>いします (Please treat me favorably; nice to meet you)<br><b>Priority:</b> high	jfz::course1 jfz::lesson-c priority::high type::kanji	Japanese From Zero Kanji::1 High
+"<img src=""jfz-kanji-06b73.svg"" width=""200"" style=""cursor: pointer"" onclick=""this.src = this.src.split('?')[0] + '?replay=' + Date.now()"">"	<b>Lesson:</b> JFZ1-C<br><b>Readings:</b><br><ruby>歳<rt>さい</rt></ruby> (years old; age counter)<br><b>Priority:</b> high	jfz::course1 jfz::lesson-c priority::high type::kanji	Japanese From Zero Kanji::1 High
+"<img src=""jfz-kanji-081ed.svg"" width=""200"" style=""cursor: pointer"" onclick=""this.src = this.src.split('?')[0] + '?replay=' + Date.now()"">"	<b>Lesson:</b> JFZ1-C<br><b>Readings:</b><br><ruby>臭<rt>くさ</rt></ruby>い (smelly; stinky)<br><b>Priority:</b> medium	jfz::course1 jfz::lesson-c priority::medium type::kanji	Japanese From Zero Kanji::2 Medium
+"<img src=""jfz-kanji-0540d.svg"" width=""200"" style=""cursor: pointer"" onclick=""this.src = this.src.split('?')[0] + '?replay=' + Date.now()"">"	<b>Lesson:</b> JFZ1-C<br><b>Readings:</b><br><ruby>名前<rt>なまえ</rt></ruby> (name)<br><b>Priority:</b> high	jfz::course1 jfz::lesson-c priority::high type::kanji	Japanese From Zero Kanji::1 High
+"<img src=""jfz-kanji-0524d.svg"" width=""200"" style=""cursor: pointer"" onclick=""this.src = this.src.split('?')[0] + '?replay=' + Date.now()"">"	<b>Lesson:</b> JFZ1-C<br><b>Readings:</b><br><ruby>名前<rt>なまえ</rt></ruby> (name)<br><b>Priority:</b> high	jfz::course1 jfz::lesson-c priority::high type::kanji	Japanese From Zero Kanji::1 High

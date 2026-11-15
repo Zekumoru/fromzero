@@ -1,0 +1,25 @@
+#separator:Tab
+#html:true
+#notetype:JFZ Vocab
+#tags column:4
+#deck column:5
+#columns:Front	Back	TTS	Tags	Deck
+<ruby>口<rt>くち</rt></ruby>	<b>Reading:</b> くち<br><b>Meaning:</b> mouth<br><b>JFZ form:</b> くち<br><b>Lesson:</b> JFZ1-E<br><b>Priority:</b> high	口	jfz::course1 jfz::lesson-e priority::high type::body	Japanese From Zero::1 High
+<ruby>耳<rt>みみ</rt></ruby>	<b>Reading:</b> みみ<br><b>Meaning:</b> ear<br><b>JFZ form:</b> みみ<br><b>Lesson:</b> JFZ1-E<br><b>Priority:</b> high	耳	jfz::course1 jfz::lesson-e priority::high type::body	Japanese From Zero::1 High
+<ruby>鼻<rt>はな</rt></ruby>	<b>Reading:</b> はな<br><b>Meaning:</b> nose<br><b>JFZ form:</b> はな<br><b>Lesson:</b> JFZ1-E<br><b>Priority:</b> high	鼻	jfz::course1 jfz::lesson-e priority::high type::body	Japanese From Zero::1 High
+<ruby>顔<rt>かお</rt></ruby>	<b>Reading:</b> かお<br><b>Meaning:</b> face<br><b>JFZ form:</b> かお<br><b>Lesson:</b> JFZ1-E<br><b>Priority:</b> high	顔	jfz::course1 jfz::lesson-e priority::high type::body	Japanese From Zero::1 High
+<ruby>手<rt>て</rt></ruby>	<b>Reading:</b> て<br><b>Meaning:</b> hand<br><b>JFZ form:</b> て<br><b>Lesson:</b> JFZ1-E<br><b>Priority:</b> high	手	jfz::course1 jfz::lesson-e priority::high type::body	Japanese From Zero::1 High
+<ruby>足<rt>あし</rt></ruby>	<b>Reading:</b> あし<br><b>Meaning:</b> foot; leg<br><b>JFZ form:</b> あし<br><b>Lesson:</b> JFZ1-E<br><b>Priority:</b> high	足	jfz::course1 jfz::lesson-e priority::high type::body	Japanese From Zero::1 High
+<ruby>指<rt>ゆび</rt></ruby>	<b>Reading:</b> ゆび<br><b>Meaning:</b> finger<br><b>JFZ form:</b> ゆび<br><b>Lesson:</b> JFZ1-E<br><b>Priority:</b> high	指	jfz::course1 jfz::lesson-e priority::high type::body	Japanese From Zero::1 High
+<ruby>頭<rt>あたま</rt></ruby>	<b>Reading:</b> あたま<br><b>Meaning:</b> head<br><b>JFZ form:</b> あたま<br><b>Lesson:</b> JFZ1-E<br><b>Priority:</b> high	頭	jfz::course1 jfz::lesson-e priority::high type::body	Japanese From Zero::1 High
+<ruby>歯<rt>は</rt></ruby>	<b>Reading:</b> は<br><b>Meaning:</b> tooth; teeth<br><b>JFZ form:</b> は<br><b>Lesson:</b> JFZ1-E<br><b>Priority:</b> high	歯	jfz::course1 jfz::lesson-e priority::high type::body	Japanese From Zero::1 High
+<ruby>枕<rt>まくら</rt></ruby>	<b>Reading:</b> まくら<br><b>Meaning:</b> pillow<br><b>JFZ form:</b> まくら<br><b>Lesson:</b> JFZ1-E<br><b>Priority:</b> medium	枕	jfz::course1 jfz::lesson-e priority::medium type::home	Japanese From Zero::2 Medium
+ベッド	<b>Reading:</b> ベッド<br><b>Meaning:</b> bed<br><b>Lesson:</b> JFZ1-E<br><b>Priority:</b> medium	ベッド	jfz::course1 jfz::lesson-e priority::medium type::home type::loanword	Japanese From Zero::2 Medium
+<ruby>布団<rt>ふとん</rt></ruby>	<b>Reading:</b> ふとん<br><b>Meaning:</b> futon; Japanese bedding<br><b>JFZ form:</b> ふとん<br><b>Lesson:</b> JFZ1-E<br><b>Priority:</b> medium	布団	jfz::course1 jfz::lesson-e priority::medium type::home	Japanese From Zero::2 Medium
+<ruby>毛布<rt>もうふ</rt></ruby>	<b>Reading:</b> もうふ<br><b>Meaning:</b> blanket<br><b>JFZ form:</b> もうふ<br><b>Lesson:</b> JFZ1-E<br><b>Priority:</b> medium	毛布	jfz::course1 jfz::lesson-e priority::medium type::home	Japanese From Zero::2 Medium
+タオル	<b>Reading:</b> タオル<br><b>Meaning:</b> towel<br><b>Lesson:</b> JFZ1-E<br><b>Priority:</b> medium	タオル	jfz::course1 jfz::lesson-e priority::medium type::home type::loanword	Japanese From Zero::2 Medium
+お<ruby>風呂<rt>ふろ</rt></ruby>	<b>Reading:</b> おふろ<br><b>Meaning:</b> bath; bathtub<br><b>JFZ form:</b> おふろ<br><b>Lesson:</b> JFZ1-E<br><b>Priority:</b> high	お風呂	jfz::course1 jfz::lesson-e priority::high type::home	Japanese From Zero::1 High
+<ruby>石鹸<rt>せっけん</rt></ruby>	<b>Reading:</b> せっけん<br><b>Meaning:</b> soap<br><b>JFZ form:</b> せっけん<br><b>Lesson:</b> JFZ1-E<br><b>Priority:</b> high	石鹸	jfz::course1 jfz::lesson-e priority::high type::home	Japanese From Zero::1 High
+<ruby>歯<rt>は</rt></ruby>ブラシ	<b>Reading:</b> はブラシ<br><b>Meaning:</b> toothbrush<br><b>JFZ form:</b> はブラシ<br><b>Lesson:</b> JFZ1-E<br><b>Priority:</b> high	歯ブラシ	jfz::course1 jfz::lesson-e priority::high type::home	Japanese From Zero::1 High
+<ruby>鏡<rt>かがみ</rt></ruby>	<b>Reading:</b> かがみ<br><b>Meaning:</b> mirror<br><b>JFZ form:</b> かがみ<br><b>Lesson:</b> JFZ1-E<br><b>Priority:</b> high	鏡	jfz::course1 jfz::lesson-e priority::high type::home	Japanese From Zero::1 High
+<ruby>窓<rt>まど</rt></ruby>	<b>Reading:</b> まど<br><b>Meaning:</b> window<br><b>JFZ form:</b> まど<br><b>Lesson:</b> JFZ1-E<br><b>Priority:</b> high	窓	jfz::course1 jfz::lesson-e priority::high type::home	Japanese From Zero::1 High

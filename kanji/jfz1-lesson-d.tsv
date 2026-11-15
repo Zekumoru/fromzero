@@ -1,0 +1,8 @@
+#separator:Tab
+#html:true
+#notetype:JFZ Kanji
+#tags column:3
+#deck column:4
+#columns:Front	Back	Tags	Deck
+"<img src=""jfz-kanji-0884c.svg"" width=""200"" style=""cursor: pointer"" onclick=""this.src = this.src.split('?')[0] + '?replay=' + Date.now()"">"	<b>Lesson:</b> JFZ1-D<br><b>Readings:</b><br><ruby>行<rt>い</rt></ruby>ってきます (I'm leaving and will come back; I'll be back)<br><b>Priority:</b> high	jfz::course1 jfz::lesson-d priority::high type::kanji	Japanese From Zero Kanji::1 High
+"<img src=""jfz-kanji-05e30.svg"" width=""200"" style=""cursor: pointer"" onclick=""this.src = this.src.split('?')[0] + '?replay=' + Date.now()"">"	<b>Lesson:</b> JFZ1-D<br><b>Readings:</b><br>お<ruby>帰<rt>かえ</rt></ruby>りなさい (Welcome home; welcome back)<br><b>Priority:</b> high	jfz::course1 jfz::lesson-d priority::high type::kanji	Japanese From Zero Kanji::1 High
