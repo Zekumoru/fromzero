@@ -61,7 +61,9 @@ def read_vocabulary(directory):
 
 def dictionary_readings(entry, reading_type):
     readings = entry.findall(f"reading_meaning/rmgroup/reading[@r_type='{reading_type}']")
-    return ", ".join(dict.fromkeys(reading.text for reading in readings if reading.text))
+    # KANJIDIC2 puts okurigana after a dot and marks affix positions with hyphens.
+    kana = (reading.text.partition(".")[0].strip("-") for reading in readings if reading.text)
+    return ", ".join(dict.fromkeys(value for value in kana if value))
 
 
 def load_kanji_dictionary(characters):
