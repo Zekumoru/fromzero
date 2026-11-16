@@ -10,6 +10,8 @@ python3 scripts/generate_kanji.py
 
 The generator reads `vocabs/` in course and lesson order (A–E before numbered lessons). A character belongs to the first lesson where it appears and takes the highest priority among matching vocabulary notes. The back keeps the first example for each distinct reading shown for that character. If the character appears only with whole-word furigana, the back shows one compound example with its original reading and meaning.
 
+Card backs show **Meaning**, **Readings**, **Lesson**, and **Priority** in that order. The character's English meaning comes from [KANJIDIC2](https://www.edrdg.org/kanjidic/kanjd2index_legacy.html) by James William Breen and the Electronic Dictionary Research and Development Group. The English glosses are extracted from the dictionary under its [CC BY-SA 4.0 license](https://www.edrdg.org/edrdg/licence.html). The reading examples come from the JFZ vocabulary.
+
 Each run replaces the TSVs for lessons containing selected characters and regenerates their SVGs. A filtered run leaves other lesson files and media in place. Run without a filter to export all current cards. An explicitly requested character with no vocabulary examples gets an SVG only, if KanjiVG has a source for it.
 
 ## Import into Anki

@@ -3,7 +3,8 @@
 
 import argparse
 import csv
-from html import unescape
+from gzip import GzipFile
+from html import escape, unescape
 from pathlib import Path
 import re
 import unicodedata
@@ -14,6 +15,8 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 KANJIVG_REV = "610091ce618cf757ed1357a8954cd65283e015d6"
 KANJIVG_URL = f"https://raw.githubusercontent.com/KanjiVG/kanjivg/{KANJIVG_REV}/kanji"
+KANJIDIC_URL = "https://www.edrdg.org/pub/Nihongo/kanjidic2.xml.gz"
+MEANING_OVERRIDES = {"屋": "house, building, store"}
 SVG_NS = "http://www.w3.org/2000/svg"
 PRIORITIES = ("high", "medium", "low")
 COLUMNS = ("Front", "Back", "Tags", "Deck")
@@ -54,6 +57,31 @@ def read_vocabulary(directory):
                     card["priority"] = min(card["priority"], priority)
                     card["examples"][front, fields["Meaning"]] = None
     return cards
+
+
+def load_meanings(characters):
+    meanings = {char: MEANING_OVERRIDES[char] for char in characters if char in MEANING_OVERRIDES}
+    remaining = set(characters) - meanings.keys()
+    if not remaining:
+        return meanings
+
+    with urlopen(KANJIDIC_URL, timeout=30) as response, GzipFile(fileobj=response) as source:
+        dictionary = ET.parse(source)
+    for entry in dictionary.findall("character"):
+        char = entry.findtext("literal")
+        if char not in remaining:
+            continue
+        glosses = [
+            meaning.text for meaning in entry.findall("reading_meaning/rmgroup/meaning")
+            if meaning.text and meaning.get("m_lang", "en") == "en"
+        ]
+        if glosses:
+            meanings[char] = ", ".join(dict.fromkeys(glosses))
+
+    missing = remaining - meanings.keys()
+    if missing:
+        raise ValueError(f"No English KANJIDIC2 meaning for {', '.join(sorted(missing))}")
+    return meanings
 
 
 def reading_examples(char, entries):
@@ -135,7 +163,7 @@ def animated_svg(char):
     return ET.tostring(svg, encoding="unicode") + "\n"
 
 
-def write_cards(output, cards, assets):
+def write_cards(output, cards, assets, meanings):
     media = output / "assets"
     media.mkdir(parents=True, exist_ok=True)
     lessons = {}
@@ -154,8 +182,9 @@ def write_cards(output, cards, assets):
             """onclick="this.src = this.src.split('?')[0] + '?replay=' + Date.now()">"""
         )
         back = (
-            f"<b>Lesson:</b> {lesson}<br><b>Readings:</b><br>{examples}"
-            f"<br><b>Priority:</b> {priority}"
+            f"<b>Meaning:</b> {escape(meanings[char], quote=False)}"
+            f"<br><b>Readings:</b><br>{examples}"
+            f"<br><b>Lesson:</b> {lesson}<br><b>Priority:</b> {priority}"
         )
         tags = f"jfz::course{course[3:]} jfz::lesson-{lesson_id} priority::{priority} type::kanji"
         deck = f"Japanese From Zero Kanji::{card['priority'] + 1} {priority.title()}"
@@ -189,11 +218,12 @@ def main():
             raise ValueError("No JFZ kanji vocabulary found in vocabs/")
         if args.kanji is None:
             selected = list(cards)[:args.limit]
+        meanings = load_meanings([char for char in selected if char in cards])
         assets = {
             char: (f"jfz-kanji-{ord(char):05x}.svg", animated_svg(char))
             for char in selected
         }
-        lesson_count = write_cards(ROOT / "kanji", cards, assets)
+        lesson_count = write_cards(ROOT / "kanji", cards, assets, meanings)
     except (OSError, ET.ParseError, ValueError, KeyError) as error:
         raise SystemExit(f"Kanji generation failed: {error}") from error
 
