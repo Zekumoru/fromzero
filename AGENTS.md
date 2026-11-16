@@ -41,7 +41,7 @@ Use transparent SVG backgrounds. Animate each stroke's white center and black ou
 
 Use the `JFZ Kanji` note type with `Front` and `Back` fields. The kanji TSV uses `#notetype:JFZ Kanji` and four columns in order: `Front`, `Back`, `Tags`, `Deck`.
 
-Order the kanji Back content as Meaning, Readings, Lesson, and Priority. Use the English character gloss from KANJIDIC2 or an explicit override in the generator for Meaning. Keep word meanings alongside their vocabulary examples under Readings.
+Order the kanji Back content as Meaning, Kun'yomi, On'yomi, Readings, Lesson, and Priority. Use KANJIDIC2 for the English character gloss and dictionary readings, allowing explicit meaning overrides in the generator. Keep word meanings alongside their vocabulary examples under Readings.
 
 ## Vocabulary extraction objective
 
