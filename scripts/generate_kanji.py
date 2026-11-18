@@ -19,6 +19,10 @@ KANJIDIC_URL = "https://www.edrdg.org/pub/Nihongo/kanjidic2.xml.gz"
 MEANING_OVERRIDES = {"屋": "house, building, store"}
 SVG_NS = "http://www.w3.org/2000/svg"
 PRIORITIES = ("high", "medium", "low")
+GRAMMAR_KANJI = frozenset(
+    "何誰好嫌大欲良円万年月日曜願個本枚"
+    "来帰走分語人時半午前後間左右上下隣横"
+)
 COLUMNS = ("Front", "Back", "Tags", "Deck")
 
 
@@ -186,7 +190,12 @@ def write_cards(output, cards, assets, dictionary):
         card = cards[char]
         lesson = card["lesson"]
         course, lesson_id = lesson.lower().split("-", 1)
-        priority = PRIORITIES[card["priority"]]
+        if char in GRAMMAR_KANJI:
+            priority = "very high"
+            subdeck = "05 Very High"
+        else:
+            priority = PRIORITIES[card["priority"]]
+            subdeck = f"{(card['priority'] + 1) * 10} {priority.title()}"
         examples = reading_examples(char, card["examples"])
         entry = dictionary[char]
         # A fresh URL restarts playback while the saved media reference stays stable.
@@ -201,8 +210,9 @@ def write_cards(output, cards, assets, dictionary):
             f"<br><b>Readings:</b><br>{examples}"
             f"<br><b>Lesson:</b> {lesson}<br><b>Priority:</b> {priority}"
         )
-        tags = f"jfz::course{course[3:]} jfz::lesson-{lesson_id} priority::{priority} type::kanji"
-        deck = f"Japanese From Zero Kanji::{card['priority'] + 1} {priority.title()}"
+        priority_tag = priority.replace(" ", "-")
+        tags = f"jfz::course{course[3:]} jfz::lesson-{lesson_id} priority::{priority_tag} type::kanji"
+        deck = f"Japanese From Zero Kanji::{subdeck}"
         lessons.setdefault(card["file"], []).append((front, back, tags, deck))
 
     for filename, rows in lessons.items():

@@ -45,6 +45,12 @@ Order the kanji Back content as Meaning, Kun'yomi, On'yomi, Readings, Lesson, an
 
 Use KANJIDIC2 for Kun'yomi and On'yomi. Show only the kana supplied by the single kanji. Remove the dictionary dot and any okurigana after it, strip prefix and suffix hyphens, and deduplicate the resulting kana. For 一, display `ひと-, ひと.つ` once as `ひと`.
 
+### Grammar kanji priority
+
+During a full lesson run, use the lesson's `grammars/` summary to identify kanji in forms explicitly taught as grammar, such as the counter `～こ` (個) or the time suffix `はん` (半). Match the kana form to its spelling in the vocabulary TSV. Skip characters that only appear in interchangeable examples. Add qualifying characters to `GRAMMAR_KANJI` in `scripts/generate_kanji.py` and export them in their original lesson TSVs with stable Fronts.
+
+These kanji cards use `Priority: very high`, `priority::very-high`, and `Japanese From Zero Kanji::05 Very High`. The leading zero sorts this subdeck first with Anki's `Deck` gather order. This priority applies only to `JFZ Kanji`. Other kanji take their highest vocabulary priority. See the [kanji import guide](kanji/README.md#import-into-anki) for moving already imported cards in place.
+
 ## Vocabulary extraction objective
 
 When asked to process a JFZ lesson:
@@ -54,8 +60,8 @@ When asked to process a JFZ lesson:
 3. Extract vocabulary that actually appears within the lesson. Distinguish ordinary vocabulary, grammar/function words, terminology, and proper names.
 4. Judge study value conservatively. Prefer common, reusable beginner vocabulary over words included only as pronunciation examples.
 5. Prepare and validate an Anki-compatible UTF-8 TSV file. Do not operate Anki or import the file unless the user explicitly asks for that in the current request.
-6. Check each selected word's kanji and create missing cards or add uncovered readings as described in [Kanji card readings](#kanji-card-readings).
-7. Create or update the lesson grammar file using the [grammar-summary workflow](#grammar-summary-workflow).
+6. Create or update the lesson grammar file using the [grammar-summary workflow](#grammar-summary-workflow).
+7. Check each selected word's kanji, create missing cards, add uncovered readings, and apply [grammar kanji priority](#grammar-kanji-priority) where appropriate.
 8. Report the TSV and grammar files, kanji cards and readings created or updated, and any words deliberately excluded.
 
 Never attempt to bypass the subscription, authentication, access controls, or other website restrictions. Work only through the access already available in the user's open browser session.
@@ -94,7 +100,7 @@ When adding kanji that the current JFZ display shows only in kana, preserve the 
 
 Include the entries taught in a `Vocabulary Groups` section and assign them `high` priority, including familiar loanwords. Apply the usual duplicate rule so a word with the same meaning keeps one card.
 
-Every imported note must have exactly one priority:
+Every vocabulary note must have exactly one priority:
 
 - `high`: common, broadly reusable, foundational, or directly important to the lesson.
 - `medium`: useful but less urgent; familiar international vocabulary; or helpful course terminology.
@@ -115,9 +121,9 @@ Use additional hierarchical tags where applicable:
 
 Use three priority subdecks beneath one parent deck so new cards are introduced by priority without repeated repositioning:
 
-- `Japanese From Zero::1 High`
-- `Japanese From Zero::2 Medium`
-- `Japanese From Zero::3 Low`
+- `Japanese From Zero::10 High`
+- `Japanese From Zero::20 Medium`
+- `Japanese From Zero::30 Low`
 
 The user studies only the parent `Japanese From Zero` deck. Keep the `priority::*` tags as searchable metadata even though deck placement now controls new-card priority. The parent should contain no cards.
 
@@ -163,7 +169,7 @@ Keep the existing answer formatting as compact HTML. Preserve Reading, Meaning, 
 Example data row, with literal tab characters between the five columns:
 
 ```text
-<ruby>本<rt>ほん</rt></ruby>	<b>Reading:</b> ほん<br><b>Meaning:</b> book<br><b>Lesson:</b> JFZ1-A<br><b>Priority:</b> high	本	jfz::course1 jfz::lesson-a priority::high	Japanese From Zero::1 High
+<ruby>本<rt>ほん</rt></ruby>	<b>Reading:</b> ほん<br><b>Meaning:</b> book<br><b>Lesson:</b> JFZ1-A<br><b>Priority:</b> high	本	jfz::course1 jfz::lesson-a priority::high	Japanese From Zero::10 High
 ```
 
 Keep the first field stable across exports because Anki uses it to identify duplicates during updates. Do not casually change punctuation, spelling, or reading annotations in that field after import.
@@ -194,7 +200,7 @@ The user prefers to handle Anki imports manually because automating the Anki UI 
 
 When handing off the first TSV after the user resumes this workflow, or whenever the user says they have forgotten the process, include a concise manual import reminder with the exact generated file path. After that, do not repeat the full instructions on every run unless requested.
 
-The study target is the parent deck `Japanese From Zero`, with cards stored in its `1 High`, `2 Medium`, and `3 Low` priority subdecks.
+The study target is the parent deck `Japanese From Zero`, with cards stored in its `10 High`, `20 Medium`, and `30 Low` priority subdecks.
 
 Configure the parent deck with `New Card Gather Order: Deck`. Use `New Card Sort Order: Order gathered`; the tested `Card type, then order gathered` setting is equivalent while every note produces a single recognition card. Set the parent's `New cards/day` to the user's desired total daily allowance. Set each priority subdeck's own new-card allowance high enough not to constrain gathering. When studying the parent, Anki exhausts available High cards first, then fills the remaining daily allowance from Medium, then Low. Due reviews and learning cards remain scheduler-driven across all subdecks.
 

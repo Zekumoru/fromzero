@@ -4,24 +4,24 @@
 #tags column:4
 #deck column:5
 #columns:Front	Back	TTS	Tags	Deck
-ゼロ	<b>Reading:</b> ゼロ<br><b>Meaning:</b> zero<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	ゼロ	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::1 High
-<ruby>一<rt>いち</rt></ruby>	<b>Reading:</b> いち<br><b>Meaning:</b> one<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	一	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::1 High
-<ruby>二<rt>に</rt></ruby>	<b>Reading:</b> に<br><b>Meaning:</b> two<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	二	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::1 High
-<ruby>三<rt>さん</rt></ruby>	<b>Reading:</b> さん<br><b>Meaning:</b> three<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	三	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::1 High
-<ruby>四<rt>よん</rt></ruby>	<b>Reading:</b> よん<br><b>Meaning:</b> four<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	よん	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::1 High
-<ruby>五<rt>ご</rt></ruby>	<b>Reading:</b> ご<br><b>Meaning:</b> five<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	五	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::1 High
-<ruby>六<rt>ろく</rt></ruby>	<b>Reading:</b> ろく<br><b>Meaning:</b> six<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	六	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::1 High
-<ruby>七<rt>なな</rt></ruby>	<b>Reading:</b> なな<br><b>Meaning:</b> seven<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	なな	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::1 High
-<ruby>八<rt>はち</rt></ruby>	<b>Reading:</b> はち<br><b>Meaning:</b> eight<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	八	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::1 High
-<ruby>九<rt>きゅう</rt></ruby>	<b>Reading:</b> きゅう<br><b>Meaning:</b> nine<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	きゅう	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::1 High
-<ruby>十<rt>じゅう</rt></ruby>	<b>Reading:</b> じゅう<br><b>Meaning:</b> ten<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	十	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::1 High
-<ruby>百<rt>ひゃく</rt></ruby>	<b>Reading:</b> ひゃく<br><b>Meaning:</b> hundred<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	百	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::1 High
-<ruby>千<rt>せん</rt></ruby>	<b>Reading:</b> せん<br><b>Meaning:</b> thousand<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	千	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::1 High
-<ruby>三百<rt>さんびゃく</rt></ruby>	<b>Reading:</b> さんびゃく<br><b>Meaning:</b> 300; irregular pronunciation<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	三百	jfz::course1 jfz::lesson-b priority::high type::number type::irregular	Japanese From Zero::1 High
-<ruby>六百<rt>ろっぴゃく</rt></ruby>	<b>Reading:</b> ろっぴゃく<br><b>Meaning:</b> 600; irregular pronunciation<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	六百	jfz::course1 jfz::lesson-b priority::high type::number type::irregular	Japanese From Zero::1 High
-<ruby>八百<rt>はっぴゃく</rt></ruby>	<b>Reading:</b> はっぴゃく<br><b>Meaning:</b> 800; irregular pronunciation<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	八百	jfz::course1 jfz::lesson-b priority::high type::number type::irregular	Japanese From Zero::1 High
-<ruby>三千<rt>さんぜん</rt></ruby>	<b>Reading:</b> さんぜん<br><b>Meaning:</b> 3,000; irregular pronunciation<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	三千	jfz::course1 jfz::lesson-b priority::high type::number type::irregular	Japanese From Zero::1 High
-<ruby>八千<rt>はっせん</rt></ruby>	<b>Reading:</b> はっせん<br><b>Meaning:</b> 8,000; irregular pronunciation<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	八千	jfz::course1 jfz::lesson-b priority::high type::number type::irregular	Japanese From Zero::1 High
-<ruby>死<rt>し</rt></ruby>	<b>Reading:</b> し<br><b>Meaning:</b> death<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> medium	死	jfz::course1 jfz::lesson-b priority::medium type::culture	Japanese From Zero::2 Medium
-<ruby>苦<rt>く</rt></ruby>	<b>Reading:</b> く<br><b>Meaning:</b> suffering<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> medium	苦	jfz::course1 jfz::lesson-b priority::medium type::culture	Japanese From Zero::2 Medium
-<ruby>霊<rt>れい</rt></ruby>	<b>Reading:</b> れい<br><b>Meaning:</b> spirit<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> medium	れい	jfz::course1 jfz::lesson-b priority::medium type::culture	Japanese From Zero::2 Medium
+ゼロ	<b>Reading:</b> ゼロ<br><b>Meaning:</b> zero<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	ゼロ	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::10 High
+<ruby>一<rt>いち</rt></ruby>	<b>Reading:</b> いち<br><b>Meaning:</b> one<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	一	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::10 High
+<ruby>二<rt>に</rt></ruby>	<b>Reading:</b> に<br><b>Meaning:</b> two<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	二	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::10 High
+<ruby>三<rt>さん</rt></ruby>	<b>Reading:</b> さん<br><b>Meaning:</b> three<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	三	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::10 High
+<ruby>四<rt>よん</rt></ruby>	<b>Reading:</b> よん<br><b>Meaning:</b> four<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	よん	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::10 High
+<ruby>五<rt>ご</rt></ruby>	<b>Reading:</b> ご<br><b>Meaning:</b> five<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	五	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::10 High
+<ruby>六<rt>ろく</rt></ruby>	<b>Reading:</b> ろく<br><b>Meaning:</b> six<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	六	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::10 High
+<ruby>七<rt>なな</rt></ruby>	<b>Reading:</b> なな<br><b>Meaning:</b> seven<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	なな	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::10 High
+<ruby>八<rt>はち</rt></ruby>	<b>Reading:</b> はち<br><b>Meaning:</b> eight<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	八	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::10 High
+<ruby>九<rt>きゅう</rt></ruby>	<b>Reading:</b> きゅう<br><b>Meaning:</b> nine<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	きゅう	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::10 High
+<ruby>十<rt>じゅう</rt></ruby>	<b>Reading:</b> じゅう<br><b>Meaning:</b> ten<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	十	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::10 High
+<ruby>百<rt>ひゃく</rt></ruby>	<b>Reading:</b> ひゃく<br><b>Meaning:</b> hundred<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	百	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::10 High
+<ruby>千<rt>せん</rt></ruby>	<b>Reading:</b> せん<br><b>Meaning:</b> thousand<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	千	jfz::course1 jfz::lesson-b priority::high type::number	Japanese From Zero::10 High
+<ruby>三百<rt>さんびゃく</rt></ruby>	<b>Reading:</b> さんびゃく<br><b>Meaning:</b> 300; irregular pronunciation<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	三百	jfz::course1 jfz::lesson-b priority::high type::number type::irregular	Japanese From Zero::10 High
+<ruby>六百<rt>ろっぴゃく</rt></ruby>	<b>Reading:</b> ろっぴゃく<br><b>Meaning:</b> 600; irregular pronunciation<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	六百	jfz::course1 jfz::lesson-b priority::high type::number type::irregular	Japanese From Zero::10 High
+<ruby>八百<rt>はっぴゃく</rt></ruby>	<b>Reading:</b> はっぴゃく<br><b>Meaning:</b> 800; irregular pronunciation<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	八百	jfz::course1 jfz::lesson-b priority::high type::number type::irregular	Japanese From Zero::10 High
+<ruby>三千<rt>さんぜん</rt></ruby>	<b>Reading:</b> さんぜん<br><b>Meaning:</b> 3,000; irregular pronunciation<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	三千	jfz::course1 jfz::lesson-b priority::high type::number type::irregular	Japanese From Zero::10 High
+<ruby>八千<rt>はっせん</rt></ruby>	<b>Reading:</b> はっせん<br><b>Meaning:</b> 8,000; irregular pronunciation<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> high	八千	jfz::course1 jfz::lesson-b priority::high type::number type::irregular	Japanese From Zero::10 High
+<ruby>死<rt>し</rt></ruby>	<b>Reading:</b> し<br><b>Meaning:</b> death<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> medium	死	jfz::course1 jfz::lesson-b priority::medium type::culture	Japanese From Zero::20 Medium
+<ruby>苦<rt>く</rt></ruby>	<b>Reading:</b> く<br><b>Meaning:</b> suffering<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> medium	苦	jfz::course1 jfz::lesson-b priority::medium type::culture	Japanese From Zero::20 Medium
+<ruby>霊<rt>れい</rt></ruby>	<b>Reading:</b> れい<br><b>Meaning:</b> spirit<br><b>Lesson:</b> JFZ1-B<br><b>Priority:</b> medium	れい	jfz::course1 jfz::lesson-b priority::medium type::culture	Japanese From Zero::20 Medium
