@@ -182,7 +182,7 @@ Examples (`Front` -> `TTS`):
 - `<ruby>何<rt>なに</rt></ruby>` -> `なに`
 - `<ruby>何<rt>なん</rt></ruby>ですか` -> `何ですか`
 
-For patterns, omit placeholder marks such as `～` without inventing filler words. For alternative forms/readings, use the lesson's primary form for one utterance and preserve the alternatives in Front/Back. Make ambiguous isolated particle/counter readings explicit (for example, topic `は` -> `わ`, counter `～人` -> `じん`).
+For patterns, replace each placeholder `〜` or `～` with one full-width space (`　`, U+3000) in TTS to give the voice a pause. For example, `日本語で～です` -> `日本語で　です`. Keep the placeholder in Front/Back. For alternative forms/readings, use the lesson's primary form for one utterance and preserve the alternatives in Front/Back. Make ambiguous isolated particle/counter readings explicit (for example, topic `は` -> `わ`, counter `～人` -> `　じん`).
 
 `Audio` is reserved exclusively for HyperTTS. Codex must not populate or modify it, generate audio filenames, `[sound:...]` tags, URLs, or audio data. Do not include Audio even as a blank TSV column; leave it unmapped during imports so future updates cannot overwrite generated audio.
 
