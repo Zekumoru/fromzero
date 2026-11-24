@@ -21,7 +21,7 @@ SVG_NS = "http://www.w3.org/2000/svg"
 PRIORITIES = ("high", "medium", "low")
 GRAMMAR_KANJI = frozenset(
     "何誰好嫌大欲良円万年月日曜願個本枚"
-    "来帰走分語人時半午前後間左右上下隣横"
+    "来帰走分語人時半午前後間左右上下隣横匹"
 )
 COLUMNS = ("Front", "Back", "Tags", "Deck")
 
