@@ -4,7 +4,7 @@ This workspace supports three tasks using the user's subscribed Japanese From Ze
 
 ## Lesson process trigger
 
-Treat either standalone command `Process start` or `start process` (case-insensitive) as the user's request to run vocabulary extraction, kanji card updates, and the [grammar-summary workflow](#grammar-summary-workflow) for the lesson currently open in Safari. Inspect the relevant instructional sections, skip Quiz and dedicated kana sections, create or update the lesson TSVs and grammar Markdown file, verify the exports, and report the results. The user will import the TSVs into Anki themselves by default.
+Treat either standalone command `Process start` or `start process` (case-insensitive) as the user's request to run vocabulary extraction, kanji card updates, and the [grammar-summary workflow](#grammar-summary-workflow) for the lesson currently open in Safari. Inspect the relevant instructional sections, including vocabulary subsections nested under Hiragana or Katakana; skip kana-only drills and Quiz sections. Create or update the lesson TSVs and grammar Markdown file, verify the exports, and report the results. The user will import the TSVs into Anki themselves by default.
 
 Do not trigger the workflow when the phrase is merely being discussed, quoted, documented, or used as an example. Start only when the user issues it as an operative command. If the open lesson identity cannot be determined safely from Safari, inspect the visible page/URL before proceeding rather than guessing.
 
@@ -56,9 +56,9 @@ These kanji cards use `Priority: very high`, `priority::very-high`, and `Japanes
 When asked to process a JFZ lesson:
 
 1. Use Computer Use to inspect the lesson in the user's existing signed-in Safari session.
-2. Read every relevant instructional section of the specified lesson. Skip Quiz sections because they are assessment material, and skip dedicated Hiragana sections because they teach kana rather than new vocabulary. Only inspect either kind of section when the user explicitly asks, and do not otherwise change lesson progress.
+2. Read every relevant instructional section of the specified lesson. Expand Hiragana and Katakana sections and check their subsections for actual words or vocabulary tables, including pages such as `Everyday Katakana`. Apply the normal vocabulary selection rules to those words, even when their page is nested under a kana heading. Skip character-only charts, writing drills, and Quiz sections unless explicitly requested. Do not answer exercises or change lesson progress.
 3. Extract vocabulary that actually appears within the lesson. Distinguish ordinary vocabulary, grammar/function words, terminology, and proper names.
-4. Judge study value conservatively. Prefer common, reusable beginner vocabulary over words included only as pronunciation examples.
+4. Include useful vocabulary explicitly taught in word tables and examples within the eligible sections. Use priority to express study value. Apply the exclusions and duplicate rules below.
 5. Prepare and validate an Anki-compatible UTF-8 TSV file. Do not operate Anki or import the file unless the user explicitly asks for that in the current request.
 6. Create or update the lesson grammar file using the [grammar-summary workflow](#grammar-summary-workflow).
 7. Check each selected word's kanji, create missing cards, add uncovered readings, and apply [grammar kanji priority](#grammar-kanji-priority) where appropriate.
@@ -70,9 +70,15 @@ Never attempt to bypass the subscription, authentication, access controls, or ot
 
 Include words that are useful for understanding or producing beginner Japanese. A word may still be included when it is less common if the lesson explicitly teaches it, but assign an appropriate lower priority.
 
+Consider useful vocabulary written in hiragana or katakana, including familiar loanwords taught as vocabulary and words found in subsections under Hiragana or Katakana. Knowing the scripts or recognizing an English loanword does not establish knowledge of the Japanese vocabulary. A kana parent heading or a practice-page title is not grounds to exclude actual vocabulary; distinguish words from isolated character drills.
+
+When JFZ supplies an English translation for a word, phrase, or example, preserve that wording in the exported Meaning and corresponding kanji vocabulary examples. Do not replace, paraphrase, or expand it with your own translation or additional senses. If no translation is supplied, identify that gap before supplying your own meaning. This rule applies to JFZ vocabulary translations; the kanji character Meaning continues to use KANJIDIC2 as specified above.
+
+Before reporting a lesson complete, reconcile every word in the eligible sections' vocabulary tables against the export. In working notes, account for each item as included, already present in a specific lesson TSV, or deliberately excluded with a reason under the selection rules. Verify duplicates against the existing files. Report excluded words and any inaccessible eligible sections. Successful TSV formatting or import checks alone do not establish vocabulary coverage.
+
 ### Phrases and component words
 
-When a lesson teaches phrases, preserve a useful fixed expression or reusable conversational pattern as one complete card and tag it `type::phrase`. On the back, provide its natural English meaning and, when needed, a brief usage note; do not rely on a misleading word-for-word translation. Kanji within phrases must follow the same mandatory HTML ruby-furigana rule as individual vocabulary.
+When a lesson teaches phrases, preserve a useful fixed expression or reusable conversational pattern as one complete card and tag it `type::phrase`. On the back, preserve the supplied JFZ English translation and, when needed, add a brief usage note. Kanji within phrases must follow the same mandatory HTML ruby-furigana rule as individual vocabulary.
 
 Do not automatically split every phrase into cards for all of its components. Create a separate component-word card only when that word is independently useful, its intended meaning is clear in the lesson, and an equivalent card is not already present. It is acceptable to keep both the complete phrase and an independently valuable word when they teach genuinely different recall.
 
@@ -81,11 +87,10 @@ Do not extract incidental particles, auxiliaries, honorific fragments, or other 
 Normally exclude:
 
 - Words appearing only inside Quiz sections, unless the user explicitly requests quiz inspection.
-- Material appearing only inside a dedicated Hiragana section, unless the user explicitly requests that section. This does not exclude ordinary hiragana-written words taught in New Words, New Phrases, Grammar, or other relevant sections.
+- Character-only kana charts and writing drills, unless explicitly requested. Check Hiragana and Katakana subsections for actual vocabulary before excluding their material; apply the usual selection and duplicate rules to any words found there.
 - Predictable compound numbers. For a counting lesson, keep the atomic building blocks (normally the primary 0-10 readings plus units such as `ひゃく` and `せん`) and pronunciation exceptions such as `さんびゃく`, `ろっぴゃく`, `はっぴゃく`, `さんぜん`, and `はっせん`. Do not create cards for regular compounds such as `じゅういち`, `にじゅう`, `にひゃく`, or arbitrary practice numbers. Do not include every alternate number reading merely because the lesson lists it; prefer the primary reusable form unless an alternate is independently useful vocabulary.
 - Isolated kana used only to demonstrate pronunciation, unless they are also a word taught by the lesson.
 - Company names and other proper names used only as sound examples.
-- Obvious loanwords/international words outside Vocabulary Groups when they add little study value, unless the user wants exhaustive extraction.
 - Duplicate surface forms already present in the working collection, unless the new lesson adds a meaning or usage worth preserving.
 
 Keep terminology such as `漢字`, `ふりがな`, and `ローマ字` when it helps the learner use the course. Mark it independently with `type::terminology`; terminology must still receive a normal priority.
@@ -265,7 +270,7 @@ Observed URL structure:
 
 Generalize the course and lesson identifiers when moving to later material. Prefer visible overview buttons and previous/next lesson links. If direct navigation is necessary, use only a URL derived from the confirmed current JFZ structure; do not guess unrelated routes.
 
-The lesson overview exposes numbered section buttons in the accessibility tree. For vocabulary extraction, skip any labeled `Lesson Quiz` or `Hiragana` and inspect the remaining relevant instructional sections. For grammar-only requests, follow the narrower Grammar/Q&A scope above. On an instructional page, a single full accessibility read may include headings, explanatory prose, example tables, Japanese text, translations, and bottom navigation even when not all content is visible onscreen. Extract from that tree before scrolling.
+The lesson overview exposes numbered section buttons in the accessibility tree. For vocabulary extraction, expand `Hiragana` and `Katakana` and inspect their subsections for words, rather than skipping the whole group. Include vocabulary pages such as `Everyday Katakana`; skip character-only charts, writing drills, and `Lesson Quiz`. Inspect the other relevant instructional sections as usual. For grammar-only requests, follow the narrower Grammar/Q&A scope above. On an instructional page, a single full accessibility read may include headings, explanatory prose, example tables, Japanese text, translations, and bottom navigation even when not all content is visible onscreen. Extract from that tree before scrolling.
 
 For long pages, Safari may report a partial accessibility range such as `showing 0-118 of 323 items`, and scrolling may change the scrollbar without changing the returned text range. When this occurs:
 
