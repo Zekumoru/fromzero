@@ -165,7 +165,7 @@ Recommended preamble:
 
 Do not add a normal header row beneath this preamble; `#columns` provides column labels without creating a flashcard.
 
-Keep the existing answer formatting as compact HTML. Preserve Reading, Meaning, JFZ form, Usage, Lesson, Priority, and any other existing metadata when applicable:
+Keep the existing answer formatting as compact HTML. Preserve Reading, Meaning, Usage, Lesson, Priority, and any other existing metadata when applicable. Do not include `JFZ form`. Merge `Source` into `Lesson` as `<lesson code> <source>`, for example `JFZ1-13 New Words`, and do not display a separate `Source` label. If no source is recorded, retain the lesson code alone:
 
 ```html
 <b>Reading:</b> ほん<br><b>Meaning:</b> book<br><b>Lesson:</b> JFZ1-A<br><b>Priority:</b> high

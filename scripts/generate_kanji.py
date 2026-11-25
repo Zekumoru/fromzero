@@ -54,7 +54,7 @@ def read_vocabulary(directory):
                 for char in kanji:
                     card = cards.setdefault(char, {
                         "file": path.name,
-                        "lesson": fields["Lesson"],
+                        "lesson": fields["Lesson"].split()[0],
                         "priority": priority,
                         "examples": {},
                     })
