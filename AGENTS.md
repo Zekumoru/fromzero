@@ -47,7 +47,7 @@ Use KANJIDIC2 for Kun'yomi and On'yomi. Show only the kana supplied by the singl
 
 ### Grammar kanji priority
 
-During a full lesson run, use the lesson's `grammars/` summary to identify kanji in forms explicitly taught as grammar, such as the counter `～こ` (個) or the time suffix `はん` (半). Match the kana form to its spelling in the vocabulary TSV. Skip characters that only appear in interchangeable examples. Add qualifying characters to `GRAMMAR_KANJI` in `scripts/generate_kanji.py` and export them in their original lesson TSVs with stable Fronts.
+During a full lesson run, use the lesson's `grammars/` summary to identify kanji in forms explicitly taught as grammar, such as the counter `～こ` (個) or the time suffix `はん` (半). Include kanji of verbs explicitly taught as targets of a grammar unit, even when those verbs are also listed under New Verbs; Lesson 5's を verbs 食・飲・買・売 qualify. Match the kana form to its spelling in the vocabulary TSV. Skip characters that only appear in interchangeable examples, not the forms the grammar unit explicitly teaches. Add qualifying characters to `GRAMMAR_KANJI` in `scripts/generate_kanji.py` and export them in their original lesson TSVs with stable Fronts.
 
 These kanji cards use `Priority: very high`, `priority::very-high`, and `Japanese From Zero Kanji::05 Very High`. The leading zero sorts this subdeck first with Anki's `Deck` gather order. This priority applies only to `JFZ Kanji`. Other kanji take their highest vocabulary priority. See the [kanji import guide](kanji/README.md#import-into-anki) for moving already imported cards in place.
 

@@ -22,6 +22,7 @@ PRIORITIES = ("high", "medium", "low")
 GRAMMAR_KANJI = frozenset(
     "何誰好嫌大欲良円万年月日曜願個本枚"
     "来帰走分語人時半午前後間左右上下隣横匹"
+    "食飲買売"
 )
 COLUMNS = ("Front", "Back", "Tags", "Deck")
 
