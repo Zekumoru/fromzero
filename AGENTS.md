@@ -203,6 +203,8 @@ Validate five columns on every data row, a nonempty plain-Japanese TTS value, un
 
 The user prefers to handle Anki imports manually because automating the Anki UI has been tedious and unreliable. Completing a normal JFZ lesson process means delivering the validated TSV file, not opening or changing Anki. Use Computer Use with Anki only when the user explicitly requests that Codex perform the import or another Anki operation.
 
+When existing kanji cards need moving after import, provide one pasteable Anki Browse query in a code block per destination deck, matching only the affected notes by their stable SVG filenames in `Front`. Name the destination deck for each query. The user can select the results and use **Cards → Change Deck** while preserving scheduling. See the [kanji import guide](kanji/README.md#import-into-anki) for the query format.
+
 When handing off the first TSV after the user resumes this workflow, or whenever the user says they have forgotten the process, include a concise manual import reminder with the exact generated file path. After that, do not repeat the full instructions on every run unless requested.
 
 The study target is the parent deck `Japanese From Zero`, with cards stored in its `10 High`, `20 Medium`, and `30 Low` priority subdecks.

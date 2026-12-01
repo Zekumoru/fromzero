@@ -25,6 +25,7 @@ GRAMMAR_KANJI = frozenset(
     "食飲買売"
     "臭透明赤青黒白茶色黄美味結構新古暑寒冷小"
     "話行泳高安面可愛怖哀想丈夫駄目忙残念"
+    "書読頃"
 )
 COLUMNS = ("Front", "Back", "Tags", "Deck")
 
@@ -57,7 +58,7 @@ def read_vocabulary(directory):
                 for char in kanji:
                     card = cards.setdefault(char, {
                         "file": path.name,
-                        "lesson": fields["Lesson"].split()[0],
+                        "lesson": fields["Lesson"].split()[0].rstrip(";"),
                         "priority": priority,
                         "examples": {},
                     })
