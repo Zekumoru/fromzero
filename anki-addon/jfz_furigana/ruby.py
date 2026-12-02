@@ -126,3 +126,22 @@ def study_back(source, learned):
         return source
     disclosure = f"<details><summary>Original readings</summary>{original}</details>"
     return source[:start] + display + disclosure + source[end:]
+
+
+DECONSTRUCTION_LABEL = re.compile(r"<b>\s*Deconstruction:\s*</b>", re.IGNORECASE)
+SECTION_LABEL = re.compile(r"(?:\s*<br\s*/?>)*\s*<b>[^<>]+:\s*</b>", re.IGNORECASE)
+
+
+def vocabulary_back(source, learned, outside_learned=None):
+    """Change only Deconstruction ruby; optionally keep Words' other ruby hidden."""
+    label = DECONSTRUCTION_LABEL.search(source)
+    if not label:
+        return source if outside_learned is None else hide_furigana(source, outside_learned)
+    start = label.end()
+    following = SECTION_LABEL.search(source, start)
+    end = following.start() if following else len(source)
+    prefix, section, suffix = source[:start], source[start:end], source[end:]
+    if outside_learned is not None:
+        prefix = hide_furigana(prefix, outside_learned)
+        suffix = hide_furigana(suffix, outside_learned)
+    return prefix + hide_furigana(section, learned) + suffix

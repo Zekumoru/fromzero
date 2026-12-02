@@ -2,7 +2,11 @@
 
 ## Update an existing six-deck installation
 
-If the six-deck add-on is already set up, install the new archive below over the existing installation and restart Anki. No Setup rerun, TSV reimport or full sync is needed for this update. The internal package ID remains `jfz_furigana` so Anki replaces the existing add-on instead of installing a second copy.
+For **2.1.0 compound deconstructions**, back up your collection and sync Desktop to receive your latest mobile/web progress first. Install the archive below and restart Anki, then run **Tools → JFZ Study Companion → Setup / initialize note types** once. Setup appends the derived `StudyBack` field to `JFZ Vocab` and patches existing answer templates in place; it preserves note/card identities, scheduling, Audio and original source fields. The internal package ID remains `jfz_furigana`, so this upgrades the existing add-on.
+
+Import the updated vocabulary TSV(s) using **Existing notes → Update**, **Match scope → Note type**, and the mappings below. Leave Audio and every add-on field unmapped. Display fields refresh automatically after import; **JFZ Refresh** can confirm the result. These are manual user steps; the repository scripts never open or modify your live profile.
+
+The appended field changes the collection schema and **may require a one-time full sync**. After receiving all remote progress before Setup, choose **Upload to AnkiWeb** if prompted to publish the upgraded Desktop collection. Follow any subsequent download prompt on your other devices. No note/card recreation or scheduling reset is required.
 
 ## Install / upgrade
 
@@ -35,6 +39,8 @@ After studying on AnkiMobile or AnkiWeb: **sync Desktop → Refresh (automatic a
 Only vocabulary containing kanji can create Kanji Words cards, including mixed forms such as 食べる. Words absent from vocabulary are never synthesized. Kana-only vocabulary can still create Vocab Reversed cards. Constituents come from original Front HTML, excluding ruby annotations. Shared compound ruby stays intact until all its kanji are learned.
 
 Kanji Words presents kanji and kana as matching animated SVG cells, with stroke numbers and individual click-to-replay. Small kana retain the smaller shape supplied by KanjiVG. Transparent backgrounds and outlined strokes work in light/dark mode. These animations appear only on the non-reversed Kanji Words direction; its reverse shows the written word, complete reading, audio and source details on the answer. Missing media falls back to a character-sized text cell; retain the existing kanji media when migrating. Setup installs the bundled kana media.
+
+Compound deconstructions are stored as a separate labeled section of the original vocabulary Back. All four vocabulary directions display the section **only on answers**. Its furigana follows permanently learned individual kanji: split ruby changes independently, while shared whole-word ruby remains until every constituent is learned. The original source stays fully annotated, and Reading/Meaning/Usage/lesson/priority content outside the section keeps its previous display behavior. Individual-kanji cards receive no deconstruction. The add-on never invents or translates the explanation; it only derives the display from the imported source.
 
 Reverse questions contain only the source English Meaning. Japanese answers appear at the top of the back with readings and other source details; Japanese audio plays on the answer only. Original vocabulary answers retain fully annotated pronunciation. Kanji answers retain access to **Original readings** when progressive furigana changes examples.
 

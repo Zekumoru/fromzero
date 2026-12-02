@@ -136,5 +136,150 @@ assert c.get_card(card.id).type==0 and c.get_note(nid)['JFZLearned']==''
 assert len(c.get_note(nid).cards())==1 and refresh(c).updated==0
 print('PASS: actual graduation and generated card undo together without regenerating the reverse')
 print('PASS: migration, both prerequisites, kana exclusion, shared ruby, relearning permanence, all directions, answer/audio safety, independent scheduling, repeat Setup/Refresh/import, source corrections, TSV compatibility')
+# Verify version 2 six-deck notes upgrade in place, including existing derived cards.
+from jfz_furigana.collection import display_field, extra_templates
+
+upgrade = Collection(str(tmp/'upgrade.anki2'))
+legacy_fields = ['Front','Back','TTS','Audio','StudyFront','JFZLearned','JFZMeaning',
+                 'JFZWordsFront','JFZWordsReady','JFZWordsLearned','JFZWordsBack','JFZWordsText']
+model = upgrade.models.new('JFZ Vocab')
+for name in legacy_fields:
+    upgrade.models.add_field(model, upgrade.models.new_field(name))
+template = upgrade.models.new_template('Recognition')
+template['qfmt'] = display_field('{{Front}}{{Audio}}', 'Front', 'StudyFront')
+template['afmt'] = '<section class="custom">{{Front}}<hr>{{Back}}</section>{{Audio}}'
+upgrade.models.add_template(model, template)
+for title, question, answer in extra_templates('JFZ Vocab', '{{Audio}}'):
+    template = upgrade.models.new_template(title)
+    template.update(qfmt=question, afmt=answer)
+    upgrade.models.add_template(model, template)
+upgrade.models.add(model)
+model = upgrade.models.new('JFZ Kanji')
+for name in ['Front','Back']:
+    upgrade.models.add_field(model, upgrade.models.new_field(name))
+template = upgrade.models.new_template('Recognition')
+template.update(qfmt='{{Front}}', afmt='{{FrontSide}}<hr>{{Back}}')
+upgrade.models.add_template(model, template)
+upgrade.models.add(model)
+
+split = '<ruby>喫<rt>きつ</rt></ruby> (consume) + <ruby>煙<rt>えん</rt></ruby> (smoke)<br>→ Inhaling smoke'
+group = '<ruby>昨日<rt>きのう</rt></ruby> (yesterday)'
+mixed = '<ruby>乗<rt>の</rt></ruby>り (ride) + <ruby>換<rt>か</rt></ruby>え (change)<br>→ Changing rides'
+fronts = ['<ruby>喫<rt>きつ</rt></ruby><ruby>煙<rt>えん</rt></ruby>',
+          '<ruby>昨日<rt>きのう</rt></ruby>',
+          '<ruby>乗<rt>の</rt></ruby>り<ruby>換<rt>か</rt></ruby>え',
+          '<ruby>食<rt>た</rt></ruby>べる']
+notes = []
+for front, section in zip(fronts, [split, group, mixed, None]):
+    note = upgrade.new_note(upgrade.models.by_name('JFZ Vocab'))
+    note['Front'] = front
+    note['Back'] = '<b>Reading:</b> complete pronunciation<br><b>Meaning:</b> original English'
+    if section is not None:
+        note['Back'] += '<br><b>Deconstruction:</b> ' + section
+    note['Back'] += '<br><b>Usage:</b> <ruby>外<rt>そと</rt></ruby><ruby>喫<rt>きつ</rt></ruby><br><b>Lesson:</b> JFZ2-6<br><b>Priority:</b> high'
+    note['TTS'] = '保存';note['Audio'] = '[sound:preserved.mp3]'
+    for flag in ['JFZLearned','JFZWordsReady','JFZWordsLearned']:
+        note[flag] = '1'
+    note['JFZMeaning'] = 'original English';note['JFZWordsFront'] = 'existing animation'
+    note.tags = ['priority::high']
+    upgrade.add_note(note, upgrade.decks.id('JFZ Vocab::10 High'))
+    notes.append(note.id)
+kanji_notes = {}
+for char in '喫煙昨日乗換':
+    note = upgrade.new_note(upgrade.models.by_name('JFZ Kanji'))
+    note['Front'] = f'<img src="jfz-kanji-{ord(char):05x}.svg">'
+    note['Back'] = '<b>Meaning:</b> original kanji<br><b>Readings:</b> original example'
+    note.tags = ['priority::high']
+    upgrade.add_note(note, upgrade.decks.id('JFZ Kanji::10 High'))
+    kanji_notes[char] = note.id
+
+source_snapshot = {nid: tuple(upgrade.get_note(nid)[f] for f in ['Front','Back','TTS','Audio']) for nid in notes}
+# Card identities/scheduling are independent of their allowed one-time priority routing.
+schedule_sql = 'select id,nid,ord,type,queue,due,ivl,factor,reps,lapses,left,odue from cards order by id'
+schedules = upgrade.db.all(schedule_sql)
+model_id = upgrade.models.by_name('JFZ Vocab')['id']
+setup_and_refresh(upgrade)
+assert upgrade.models.by_name('JFZ Vocab')['id'] == model_id
+assert upgrade.db.all(schedule_sql) == schedules
+assert upgrade.models.by_name('JFZ Vocab')['tmpls'][0]['afmt'].startswith('<section class="custom">{{Front}}<hr>')
+assert len(upgrade.get_note(notes[0]).cards()) == 4
+assert [f['name'] for f in upgrade.models.by_name('JFZ Vocab')['flds']][:-1] == legacy_fields
+assert upgrade.models.by_name('JFZ Vocab')['flds'][-1]['name'] == 'StudyBack'
+
+def check_deconstruction_state(expected_sections):
+    for nid, expected in zip(notes, expected_sections):
+        note = upgrade.get_note(nid)
+        assert tuple(note[f] for f in ['Front','Back','TTS','Audio']) == source_snapshot[nid]
+        if expected is None:
+            assert note['StudyBack'] == note['Back']
+            assert 'Deconstruction:' not in note['JFZWordsBack']
+        else:
+            assert '<b>Deconstruction:</b> ' + expected + '<br><b>Usage:' in note['StudyBack']
+            assert '<b>Deconstruction:</b> ' + expected + '<br><b>Usage:' in note['JFZWordsBack']
+        # Outside the deconstruction, vocabulary keeps annotations; Words retains
+        # its existing unannotated display. Full Reading is never removed.
+        assert '<ruby>外<rt>そと</rt></ruby><ruby>喫<rt>きつ</rt></ruby>' in note['StudyBack']
+        assert '<ruby>外' not in note['JFZWordsBack']
+        assert 'Reading:</b> complete pronunciation' in note['StudyBack']
+        for card in note.cards():
+            question, answer = card.question(), card.answer()
+            assert 'Deconstruction:' not in question and 'Inhaling smoke' not in question
+            assert 'complete pronunciation' in answer
+            assert any(getattr(tag, 'filename', '') == 'preserved.mp3' for tag in card.answer_av_tags())
+            if expected is not None:
+                assert '<b>Deconstruction:</b> ' + expected + '<br><b>Usage:' in answer
+            else:
+                assert 'Deconstruction:' not in answer
+            if card.ord in (1, 3):
+                assert 'original English' in question and not card.question_av_tags()
+
+check_deconstruction_state([split, group, mixed, None])
+for char in '喫昨乗':
+    card = upgrade.get_note(kanji_notes[char]).cards()[0]
+    card.type = 2;card.queue = 2;upgrade.update_card(card)
+refresh(upgrade)
+partial = [split.replace('<ruby>喫<rt>きつ</rt></ruby>', '喫'), group,
+           mixed.replace('<ruby>乗<rt>の</rt></ruby>', '乗'), None]
+check_deconstruction_state(partial)
+# Forgetting never restores a previously hidden constituent's reading.
+card = upgrade.get_note(kanji_notes['喫']).cards()[0]
+card.type = 3;card.queue = 1;upgrade.update_card(card)
+refresh(upgrade);check_deconstruction_state(partial)
+for char in '煙日換':
+    card = upgrade.get_note(kanji_notes[char]).cards()[0]
+    card.type = 2;card.queue = 2;upgrade.update_card(card)
+refresh(upgrade)
+complete = ['喫 (consume) + 煙 (smoke)<br>→ Inhaling smoke', '昨日 (yesterday)',
+            '乗り (ride) + 換え (change)<br>→ Changing rides', None]
+check_deconstruction_state(complete)
+for nid in kanji_notes.values():
+    for card in upgrade.get_note(nid).cards():
+        assert 'Deconstruction:' not in card.question() and 'Deconstruction:' not in card.answer()
+count = upgrade.card_count();schedules = upgrade.db.all(schedule_sql)
+assert refresh(upgrade).updated == 0
+setup_and_refresh(upgrade)
+assert refresh(upgrade).updated == 0 and upgrade.card_count() == count
+assert upgrade.db.all(schedule_sql) == schedules
+# Reimport a corrected section, preserving all other mapped fields and Audio.
+import csv
+import_path = tmp/'deconstruction-import.tsv'
+note = upgrade.get_note(notes[0])
+corrected = note['Back'].replace('Inhaling smoke', 'Consuming smoke')
+with import_path.open('w', newline='') as stream:
+    stream.write('#separator:Tab\n#html:true\n#notetype:JFZ Vocab\n#tags column:4\n#deck column:5\n#columns:Front\tBack\tTTS\tTags\tDeck\n')
+    csv.writer(stream, delimiter='\t', lineterminator='\n').writerow([note['Front'], corrected, note['TTS'], 'priority::high', 'JFZ Vocab::10 High'])
+metadata = upgrade.get_csv_metadata(str(import_path), None)
+assert list(metadata.global_notetype.field_columns) == [1,2,3] + [0]*10
+upgrade.import_csv(ImportCsvRequest(path=str(import_path),metadata=metadata));refresh(upgrade)
+assert upgrade.get_note(note.id)['Audio'] == '[sound:preserved.mp3]'
+assert 'Consuming smoke' in upgrade.get_note(note.id)['StudyBack']
+assert 'Inhaling smoke' not in upgrade.get_note(note.id)['JFZWordsBack']
+assert upgrade.db.all(schedule_sql) == schedules and upgrade.card_count() == count
+upgrade.import_csv(ImportCsvRequest(path=str(import_path),metadata=metadata))
+assert refresh(upgrade).updated == 0
+assert upgrade.card_count() == count
+upgrade.close()
+print('PASS: existing six-deck schema/template upgrade, source preservation, deconstruction in all four answers only, unknown/partial/full/grouped/mixed readings, persistent Relearning, repeat imports/Setup/Refresh, mappings, IDs/scheduling/audio')
+
 print('Disposable collection:',tmp)
 c.close()

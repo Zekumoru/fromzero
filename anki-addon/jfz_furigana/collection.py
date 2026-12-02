@@ -9,7 +9,7 @@ from html import escape
 from anki.collection import OpChanges
 from anki.consts import CARD_TYPE_REV, CARD_TYPE_RELEARNING
 
-from .ruby import hide_furigana, is_kanji, study_back
+from .ruby import hide_furigana, is_kanji, study_back, vocabulary_back
 from .words import WORD_CSS, animated_word, constituents, meaning, written_text
 
 VOCAB_MODEL = "JFZ Vocab"
@@ -74,7 +74,7 @@ DECKS = (VOCAB_DECK, "JFZ Vocab Reversed", KANJI_DECK, "JFZ Kanji Reversed",
 PRIORITIES = {"very-high": "05 Very High", "high": "10 High",
               "medium": "20 Medium", "low": "30 Low"}
 FIELDS = ("JFZLearned", "JFZMeaning")
-VOCAB_FIELDS = ("JFZWordsFront", "JFZWordsReady", "JFZWordsLearned", "JFZWordsBack", "JFZWordsText")
+VOCAB_FIELDS = ("JFZWordsFront", "JFZWordsReady", "JFZWordsLearned", "JFZWordsBack", "JFZWordsText", "StudyBack")
 
 
 def extra_templates(name, audio):
@@ -111,8 +111,14 @@ def setup_and_refresh(col):
                 template = col.models.new_template(title)
                 template.update(qfmt=question, afmt=answer)
                 col.models.add_template(model, template)
-        if name == VOCAB_MODEL and '/* JFZ animated words:' not in model['css']:
-            model['css'] += WORD_CSS
+        if name == VOCAB_MODEL:
+            # Patch Back references in place, retaining existing card/template IDs,
+            # styling and custom answer content. Words cards use JFZWordsBack.
+            for template in model['tmpls']:
+                if '{{#StudyBack}}' not in template['afmt']:
+                    template['afmt'] = display_field(template['afmt'], 'Back', 'StudyBack')
+            if '/* JFZ animated words:' not in model['css']:
+                model['css'] += WORD_CSS
         prepared.append(model)
     for old, new in (("Japanese From Zero", VOCAB_DECK), ("Japanese From Zero Kanji", KANJI_DECK)):
         if col.decks.id(old, create=False) and col.decks.id(new, create=False):
@@ -189,10 +195,13 @@ def refresh(col, undo_step=0):
             note['StudyBack'] = study_back(note['Back'], learned)
         else:
             note['StudyFront'] = hide_furigana(note['Front'], learned)
+            note['StudyBack'] = vocabulary_back(note['Back'], learned)
             text = written_text(note['Front'])
             kanji = constituents(text)
             note['JFZWordsText'] = escape(text)
-            note['JFZWordsBack'] = hide_furigana(note['Back'], constituents(written_text(note['Back'])))
+            note['JFZWordsBack'] = vocabulary_back(
+                note['Back'], learned, constituents(written_text(note['Back'])),
+            )
             if note['JFZLearned'] and kanji and kanji <= learned:
                 note['JFZWordsReady'] = '1'
             # Always derive from the source, including subsequent TSV corrections.
