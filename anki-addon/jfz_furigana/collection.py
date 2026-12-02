@@ -43,7 +43,7 @@ def display_field(template, source, derived):
 def prepare_notetype(col, name, source, derived):
     original = col.models.by_name(name)
     if original is None or not {"Front", "Back"} <= {f["name"] for f in original["flds"]}:
-        raise ValueError(f"Import your {name} notes before setting up JFZ Furigana.")
+        raise ValueError(f"Import your {name} notes before setting up JFZ Study Companion.")
     model = deepcopy(original)
     if derived not in {f["name"] for f in model["flds"]}:
         col.models.add_field(model, col.models.new_field(derived))
@@ -117,7 +117,7 @@ def setup_and_refresh(col):
     for old, new in (("Japanese From Zero", VOCAB_DECK), ("Japanese From Zero Kanji", KANJI_DECK)):
         if col.decks.id(old, create=False) and col.decks.id(new, create=False):
             raise ValueError(f"Both {old} and {new} exist. Resolve the duplicate parent decks before Setup.")
-    undo = col.add_custom_undo_entry("Set up JFZ study decks")
+    undo = col.add_custom_undo_entry("Set up JFZ Study Companion")
     changes = OpChanges()
     for old, new in (("Japanese From Zero", VOCAB_DECK), ("Japanese From Zero Kanji", KANJI_DECK)):
         old_id = col.decks.id(old, create=False)
@@ -197,7 +197,7 @@ def refresh(col, undo_step=0):
     changed = [note for _, note in notes if tuple(note.fields) != before[note.id]]
     if changed:
         if not undo_step or col.undo_status().last_step != undo_step:
-            undo_step = col.add_custom_undo_entry('Refresh JFZ study cards')
+            undo_step = col.add_custom_undo_entry('Refresh JFZ Study Companion')
         result.changes.MergeFrom(col.update_notes(changed))
         result.updated = len(changed)
     moves = []
@@ -223,7 +223,7 @@ def refresh(col, undo_step=0):
                 moves.append(card)
     if moves:
         if not undo_step:
-            undo_step = col.add_custom_undo_entry('Route JFZ study cards')
+            undo_step = col.add_custom_undo_entry('Route JFZ Study Companion cards')
         result.changes.MergeFrom(col.update_cards(moves))
     if undo_step:
         result.changes.MergeFrom(col.merge_undo_entries(undo_step))

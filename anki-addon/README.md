@@ -1,10 +1,14 @@
-# JFZ study workflow for Anki Desktop
+# JFZ Study Companion for Anki Desktop
+
+## Rename update (2.0.1)
+
+If the six-deck add-on is already set up, install the new archive below over the existing installation and restart Anki. No Setup rerun, TSV reimport or full sync is needed for this naming-only update. The internal package ID remains `jfz_furigana` so Anki replaces the existing add-on instead of installing a second copy.
 
 ## Install / upgrade
 
 1. Sync Desktop first to receive your latest AnkiMobile/AnkiWeb progress.
-2. Use **Tools → Add-ons → Install from file** with [`dist/jfz-furigana.ankiaddon`](../dist/jfz-furigana.ankiaddon), then restart Anki.
-3. Run **Tools → JFZ Furigana → Setup / initialize note types** once. The existing `JFZ Vocab` and `JFZ Kanji` note types are retained; new fields/templates are appended. Original notes, cards, scheduling, audio and SVG references remain intact. Existing `Japanese From Zero` and `Japanese From Zero Kanji` deck parents are renamed in place. If both an old and new parent already exist, Setup stops before changing anything: resolve that naming conflict first.
+2. Use **Tools → Add-ons → Install from file** with [`dist/jfz-study-companion.ankiaddon`](../dist/jfz-study-companion.ankiaddon), then restart Anki.
+3. Run **Tools → JFZ Study Companion → Setup / initialize note types** once. The existing `JFZ Vocab` and `JFZ Kanji` note types are retained; new fields/templates are appended. Original notes, cards, scheduling, audio and SVG references remain intact. Existing `Japanese From Zero` and `Japanese From Zero Kanji` deck parents are renamed in place. If both an old and new parent already exist, Setup stops before changing anything: resolve that naming conflict first.
 4. Sync. Schema changes can require a one-time full sync. After receiving all remote progress **before Setup**, choose **Upload to AnkiWeb** when prompted, then download on other devices if requested. No add-on is needed on mobile or AnkiWeb.
 
 Setup creates these real parent decks with priority subdecks. Set your existing presets / parent daily limits yourself; Setup does not alter presets or daily limits.
@@ -24,7 +28,7 @@ Each direction has independent scheduling. The four vocabulary card types share 
 
 **Learned = reached Review once.** Review and Relearning cards initialize as learned; recorded review/relearning history also establishes previous graduation. The status is stored in synced note fields and stays learned through forgetting. Generated cards remain available and hidden furigana stays hidden through Relearning. A manual Undo can undo the associated review and add-on update together.
 
-Use **JFZ Refresh** in the main toolbar or **Tools → JFZ Furigana → Refresh study cards**. It updates progress, unlocks missing cards, refreshes derived displays and priority routing, and reports new-card counts per deck. Repeating it creates no duplicates. It also runs automatically after relevant Desktop reviews, successful TSV imports, collection opening and sync completion.
+Use **JFZ Refresh** in the main toolbar or **Tools → JFZ Study Companion → Refresh study cards**. It updates progress, unlocks missing cards, refreshes derived displays and priority routing, and reports new-card counts per deck. Manual Refresh shows all six deck counts in a centered **Refresh complete** dialog that stays open until you press **OK**. Automatic refreshes use a brief notification when changes occur. Repeating it creates no duplicates. It also runs automatically after relevant Desktop reviews, successful TSV imports, collection opening and sync completion.
 
 After studying on AnkiMobile or AnkiWeb: **sync Desktop → Refresh (automatic after sync, or press the button) → sync again to upload generated cards and display updates**. Reload AnkiWeb afterward. The add-on never initiates a sync, and collection work runs in Anki's serialized background executor, outside active sync.
 

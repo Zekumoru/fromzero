@@ -1,16 +1,16 @@
-"""Anki Desktop hooks and menu for JFZ Furigana."""
+"""Anki Desktop hooks and menu for JFZ Study Companion."""
 
 import aqt
 from aqt import gui_hooks
 from aqt.import_export.import_dialog import CsvArgs, ImportDialog
 from aqt.operations import CollectionOp
 from aqt.qt import qconnect
-from aqt.utils import showWarning, tooltip
+from aqt.utils import showInfo, showWarning, tooltip
 
 from .collection import KANJI_MODEL, VOCAB_MODEL, RefreshResult, refresh, setup_and_refresh
 
 
-class FuriganaAddon:
+class StudyCompanionAddon:
     def __init__(self, window):
         self.window = window
         self.syncing = False
@@ -22,7 +22,7 @@ class FuriganaAddon:
         self.manual_pending = False
         self.undo_step = 0
 
-        menu = window.form.menuTools.addMenu("JFZ Furigana")
+        menu = window.form.menuTools.addMenu("JFZ Study Companion")
         setup = menu.addAction("Setup / initialize note types")
         rebuild = menu.addAction("Refresh study cards")
         qconnect(setup.triggered, lambda: self.request(setup=True, manual=True))
@@ -38,8 +38,8 @@ class FuriganaAddon:
 
     def toolbar_links(self, links, toolbar):
         links.append(toolbar.create_link(
-            "jfz-refresh", "JFZ Refresh", lambda: self.request(manual=True),
-            tip="Refresh JFZ progress, generated cards, and furigana",
+            "jfz-study-companion-refresh", "JFZ Refresh", lambda: self.request(manual=True),
+            tip="Refresh JFZ Study Companion progress, generated cards, and furigana",
         ))
 
     def collection_loaded(self, _col):
@@ -111,21 +111,26 @@ class FuriganaAddon:
                     self.request(setup=setup, manual=manual)
                 elif manual and not result.ready:
                     showWarning(
-                        "Run Tools → JFZ Furigana → Setup / initialize note types first.",
+                        "Run Tools → JFZ Study Companion → Setup / initialize note types first.",
                         parent=self.window,
                     )
-                elif manual or result.updated or result.changes.notetype or result.changes.card:
-                    tooltip(
-                        "JFZ refreshed. New cards:<br>" + "<br>".join(
-                            f"{deck}: {count}" for deck, count in result.generated.items()
-                        ) + "<br>Sync to upload changes to AnkiWeb.",
-                        period=10000, parent=self.window,
+                elif manual:
+                    changed = result.updated or result.changes.notetype or result.changes.card
+                    summary = "Refresh complete\n\nNew cards:\n" + "\n".join(
+                        f"{deck}: {count}" for deck, count in result.generated.items()
                     )
+                    summary += ("\n\nSync to upload changes to AnkiWeb." if changed
+                                else "\n\nEverything is up to date.")
+                    showInfo(summary, title="Refresh complete", parent=self.window,
+                             textFormat="plain")
+                elif result.updated or result.changes.notetype or result.changes.card:
+                    tooltip("JFZ updated. Sync to upload changes.",
+                            period=5500, parent=self.window)
             self.schedule()
 
         def failed(error):
             self.running = False
-            showWarning(f"JFZ Furigana could not update the cards.\n\n{error}", parent=self.window)
+            showWarning(f"JFZ Study Companion could not update the cards.\n\n{error}", parent=self.window)
             self.schedule()
 
         # CollectionOp shares the serialized collection executor with Anki sync.
@@ -134,4 +139,4 @@ class FuriganaAddon:
 
 
 if aqt.mw is not None:
-    _addon = FuriganaAddon(aqt.mw)
+    _addon = StudyCompanionAddon(aqt.mw)

@@ -1,4 +1,4 @@
-"""Build the installable JFZ Furigana add-on archive."""
+"""Build the installable JFZ Study Companion add-on archive."""
 
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -6,7 +6,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 def main():
     source = Path(__file__).resolve().parent
-    destination = source.parent / "dist" / "jfz-furigana.ankiaddon"
+    destination = source.parent / "dist" / "jfz-study-companion.ankiaddon"
     destination.parent.mkdir(exist_ok=True)
     files = [source / "manifest.json", *sorted((source / "jfz_furigana").glob("*.py")),
              *sorted((source / "jfz_furigana" / "media").glob("*.svg"))]
