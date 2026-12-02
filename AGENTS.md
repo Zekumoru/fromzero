@@ -201,7 +201,7 @@ Validate five columns on every data row, a nonempty plain-Japanese TTS value, un
 
 ## Six-deck add-on workflow
 
-See `anki-addon/README.md` for the six-deck workflow and Refresh. Learned status persists through Relearning. Kanji Words requires learned vocabulary AND all original constituent kanji; kana-only notes qualify for Vocab Reversed only. Matching animated kanji/kana cells belong only on non-reversed Kanji Words. Reverse fronts show English Meaning only. Preserve source data, IDs, scheduling, Audio and TSV mappings; leave add-on fields unmapped. Inherit source priorities; the user sets daily limits.
+The six-deck add-on is installed and active; see `anki-addon/README.md`. Learned status persists through Relearning. Kanji Words requires learned vocabulary AND all original constituent kanji; kana-only notes qualify for Vocab Reversed only. Matching animated kanji/kana cells belong only on non-reversed Kanji Words. Reverse fronts show English Meaning only. Preserve source data, IDs, scheduling, Audio and TSV mappings; leave add-on fields unmapped. Inherit source priorities; the user sets daily limits.
 
 ## Anki import procedure
 
