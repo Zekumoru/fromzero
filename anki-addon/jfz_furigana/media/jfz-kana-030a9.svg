@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 109 109">
+  <metadata>Animated adaptation of KanjiVG (https://raw.githubusercontent.com/KanjiVG/kanjivg/610091ce618cf757ed1357a8954cd65283e015d6/kanji/030a9.svg), copyright Ulrich Apel, https://kanjivg.tagaini.net/. Licensed under CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/</metadata>
+  <g stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g stroke="#858585">
+      <path d="M26,50.69c3.11,1.49,6,1.3,8.75,0.86c14.32-2.3,27.34-3.76,40.17-4.53c2.65-0.16,5.05,0.14,8.31,1.15" />
+      <path d="M58.49,33.57c1.05,1.18,1.31,3.16,1.31,4.86c0,6.36-0.2,36.73-0.2,46.58c0,16.19-4.67,5.96-7.35,4.37" />
+      <path d="M58.41,49.45c0,1.29-1.31,2.87-2.88,4.77c-6.26,7.55-16.79,18.08-27.51,26.22" />
+    </g>
+    <g stroke-width="5" stroke="#222">
+      <path stroke-dasharray="1 1" stroke-dashoffset="1" d="M26,50.69c3.11,1.49,6,1.3,8.75,0.86c14.32-2.3,27.34-3.76,40.17-4.53c2.65-0.16,5.05,0.14,8.31,1.15" pathLength="1" visibility="hidden">
+        <set attributeName="visibility" to="visible" begin="180ms" />
+        <animate attributeName="stroke-dashoffset" from="1" to="0" begin="180ms" dur="320ms" fill="freeze" />
+      </path>
+      <path stroke-dasharray="1 1" stroke-dashoffset="1" d="M58.49,33.57c1.05,1.18,1.31,3.16,1.31,4.86c0,6.36-0.2,36.73-0.2,46.58c0,16.19-4.67,5.96-7.35,4.37" pathLength="1" visibility="hidden">
+        <set attributeName="visibility" to="visible" begin="500ms" />
+        <animate attributeName="stroke-dashoffset" from="1" to="0" begin="500ms" dur="320ms" fill="freeze" />
+      </path>
+      <path stroke-dasharray="1 1" stroke-dashoffset="1" d="M58.41,49.45c0,1.29-1.31,2.87-2.88,4.77c-6.26,7.55-16.79,18.08-27.51,26.22" pathLength="1" visibility="hidden">
+        <set attributeName="visibility" to="visible" begin="820ms" />
+        <animate attributeName="stroke-dashoffset" from="1" to="0" begin="820ms" dur="320ms" fill="freeze" />
+      </path>
+    </g>
+    <g stroke="#fff">
+      <path stroke-dasharray="1 1" stroke-dashoffset="1" d="M26,50.69c3.11,1.49,6,1.3,8.75,0.86c14.32-2.3,27.34-3.76,40.17-4.53c2.65-0.16,5.05,0.14,8.31,1.15" pathLength="1" visibility="hidden">
+        <set attributeName="visibility" to="visible" begin="180ms" />
+        <animate attributeName="stroke-dashoffset" from="1" to="0" begin="180ms" dur="320ms" fill="freeze" />
+      </path>
+      <path stroke-dasharray="1 1" stroke-dashoffset="1" d="M58.49,33.57c1.05,1.18,1.31,3.16,1.31,4.86c0,6.36-0.2,36.73-0.2,46.58c0,16.19-4.67,5.96-7.35,4.37" pathLength="1" visibility="hidden">
+        <set attributeName="visibility" to="visible" begin="500ms" />
+        <animate attributeName="stroke-dashoffset" from="1" to="0" begin="500ms" dur="320ms" fill="freeze" />
+      </path>
+      <path stroke-dasharray="1 1" stroke-dashoffset="1" d="M58.41,49.45c0,1.29-1.31,2.87-2.88,4.77c-6.26,7.55-16.79,18.08-27.51,26.22" pathLength="1" visibility="hidden">
+        <set attributeName="visibility" to="visible" begin="820ms" />
+        <animate attributeName="stroke-dashoffset" from="1" to="0" begin="820ms" dur="320ms" fill="freeze" />
+      </path>
+    </g>
+  </g>
+  <g font-family="sans-serif" font-size="8" fill="#555" stroke="#fff" stroke-width="1" stroke-linejoin="round" paint-order="stroke" id="stroke-numbers">
+    <text transform="matrix(1 0 0 1 22.14 46.63)">1</text>
+    <text transform="matrix(1 0 0 1 49.02 33.13)">2</text>
+    <text transform="matrix(1 0 0 1 46.64 57.38)">3</text>
+  </g>
+</svg>

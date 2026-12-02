@@ -216,7 +216,7 @@ def write_cards(output, cards, assets, dictionary):
         )
         priority_tag = priority.replace(" ", "-")
         tags = f"jfz::course{course[3:]} jfz::lesson-{lesson_id} priority::{priority_tag} type::kanji"
-        deck = f"Japanese From Zero Kanji::{subdeck}"
+        deck = f"JFZ Kanji::{subdeck}"
         lessons.setdefault(card["file"], []).append((front, back, tags, deck))
 
     for filename, rows in lessons.items():

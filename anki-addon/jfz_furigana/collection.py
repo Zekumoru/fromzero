@@ -3,16 +3,19 @@
 import re
 from copy import deepcopy
 from dataclasses import dataclass, field
+from pathlib import Path
+from html import escape
 
 from anki.collection import OpChanges
-from anki.consts import CARD_TYPE_REV
+from anki.consts import CARD_TYPE_REV, CARD_TYPE_RELEARNING
 
 from .ruby import hide_furigana, is_kanji, study_back
+from .words import WORD_CSS, animated_word, constituents, meaning, written_text
 
 VOCAB_MODEL = "JFZ Vocab"
 KANJI_MODEL = "JFZ Kanji"
-VOCAB_DECK = "Japanese From Zero"
-KANJI_DECK = "Japanese From Zero Kanji"
+VOCAB_DECK = "JFZ Vocab"
+KANJI_DECK = "JFZ Kanji"
 SVG_SOURCE = re.compile(r"<img\b[^>]*\bsrc\s*=\s*['\"]jfz-kanji-([0-9a-f]{5,6})\.svg['\"]", re.I)
 
 
@@ -21,6 +24,7 @@ class RefreshResult:
     changes: OpChanges = field(default_factory=OpChanges)
     updated: int = 0
     ready: bool = False
+    generated: dict = field(default_factory=dict)
 
 
 def field_references(name):
@@ -44,7 +48,7 @@ def prepare_notetype(col, name, source, derived):
     if derived not in {f["name"] for f in model["flds"]}:
         col.models.add_field(model, col.models.new_field(derived))
     modified_side = "qfmt" if name == VOCAB_MODEL else "afmt"
-    for template in model["tmpls"]:
+    for template in model["tmpls"][:1]:
         original_side = template[modified_side]
         if "{{#" + derived + "}}" in original_side:
             continue
@@ -65,22 +69,75 @@ def prepare_notetype(col, name, source, derived):
     return model if model != original else None
 
 
+DECKS = (VOCAB_DECK, "JFZ Vocab Reversed", KANJI_DECK, "JFZ Kanji Reversed",
+         "JFZ Kanji Words", "JFZ Kanji Words Reversed")
+PRIORITIES = {"very-high": "05 Very High", "high": "10 High",
+              "medium": "20 Medium", "low": "30 Low"}
+FIELDS = ("JFZLearned", "JFZMeaning")
+VOCAB_FIELDS = ("JFZWordsFront", "JFZWordsReady", "JFZWordsLearned", "JFZWordsBack", "JFZWordsText")
+
+
+def extra_templates(name, audio):
+    answer = "<div>{{Front}}</div><hr id=answer>{{Back}}" + audio
+    if name == KANJI_MODEL:
+        return [("JFZ Kanji Reversed", "{{#JFZLearned}}{{JFZMeaning}}{{/JFZLearned}}",
+                 "<div>{{Front}}</div><hr id=answer>{{#StudyBack}}{{StudyBack}}{{/StudyBack}}"
+                 "{{^StudyBack}}{{Back}}{{/StudyBack}}")]
+    return [
+        ("JFZ Vocab Reversed", "{{#JFZLearned}}{{JFZMeaning}}{{/JFZLearned}}", answer),
+        ("JFZ Kanji Words", "{{#JFZWordsReady}}{{JFZWordsFront}}{{/JFZWordsReady}}",
+         "{{JFZWordsFront}}<hr id=answer>{{JFZWordsBack}}" + audio),
+        ("JFZ Kanji Words Reversed", "{{#JFZWordsLearned}}{{JFZMeaning}}{{/JFZWordsLearned}}",
+         "{{JFZWordsText}}<hr id=answer>{{JFZWordsBack}}" + audio),
+    ]
+
+
 def setup_and_refresh(col):
-    models = (
-        prepare_notetype(col, VOCAB_MODEL, "Front", "StudyFront"),
-        prepare_notetype(col, KANJI_MODEL, "Back", "StudyBack"),
-    )
+    # Validate both models before making schema or deck changes.
+    prepared = []
+    for name, source, derived in ((VOCAB_MODEL, "Front", "StudyFront"),
+                                  (KANJI_MODEL, "Back", "StudyBack")):
+        model = prepare_notetype(col, name, source, derived) or deepcopy(col.models.by_name(name))
+        for field_name in FIELDS + (VOCAB_FIELDS if name == VOCAB_MODEL else ()):
+            if field_name not in {f["name"] for f in model["flds"]}:
+                col.models.add_field(model, col.models.new_field(field_name))
+        audio = "{{Audio}}" if "Audio" in {f["name"] for f in model["flds"]} else ""
+        templates = extra_templates(name, audio)
+        expected = [t[0] for t in templates]
+        if [t["name"] for t in model["tmpls"][1:]] not in ([], expected):
+            raise ValueError(f"{name} has additional custom card types. Setup stopped to preserve them.")
+        if len(model["tmpls"]) == 1:
+            for title, question, answer in templates:
+                template = col.models.new_template(title)
+                template.update(qfmt=question, afmt=answer)
+                col.models.add_template(model, template)
+        if name == VOCAB_MODEL and '/* JFZ animated words:' not in model['css']:
+            model['css'] += WORD_CSS
+        prepared.append(model)
+    for old, new in (("Japanese From Zero", VOCAB_DECK), ("Japanese From Zero Kanji", KANJI_DECK)):
+        if col.decks.id(old, create=False) and col.decks.id(new, create=False):
+            raise ValueError(f"Both {old} and {new} exist. Resolve the duplicate parent decks before Setup.")
+    undo = col.add_custom_undo_entry("Set up JFZ study decks")
     changes = OpChanges()
-    for model in models:
-        if model is not None:
+    for old, new in (("Japanese From Zero", VOCAB_DECK), ("Japanese From Zero Kanji", KANJI_DECK)):
+        old_id = col.decks.id(old, create=False)
+        if old_id:
+            changes.MergeFrom(col.decks.rename(old_id, new))
+    for deck in DECKS:
+        col.decks.id(deck)
+        for priority, suffix in PRIORITIES.items():
+            if priority != 'very-high' or deck in (KANJI_DECK, 'JFZ Kanji Reversed'):
+                col.decks.id(f"{deck}::{suffix}")
+    for model in prepared:
+        if model != col.models.by_name(model['name']):
             changes.MergeFrom(col.models.update_dict(model))
-    result = refresh(col)
+    media = Path(__file__).parent / 'media'
+    for path in media.glob('*.svg'):
+        col.media.write_data(path.name, path.read_bytes())
+    result = refresh(col, undo)
     result.changes.MergeFrom(changes)
+    result.changes.MergeFrom(col.merge_undo_entries(undo))
     return result
-
-
-def search_scope(model, deck):
-    return f'note:"{model}" deck:"{deck}"'
 
 
 def kanji_character(front):
@@ -94,48 +151,80 @@ def kanji_character(front):
     return None
 
 
-def learned_kanji(col):
-    learned = set()
-    query = search_scope(KANJI_MODEL, KANJI_DECK) + " is:review"
-    for card_id in col.find_cards(query):
-        card = col.get_card(card_id)
-        # is:review also matches relearning. Card type records the actual state.
-        if card.type == CARD_TYPE_REV:
-            character = kanji_character(col.get_note(card.nid)["Front"])
-            if character:
-                learned.add(character)
-    return learned
+def has_learned(card, reviewed):
+    return card is not None and (card.type in (CARD_TYPE_REV, CARD_TYPE_RELEARNING)
+                                 or card.id in reviewed)
 
 
 def refresh(col, undo_step=0):
-    targets = (
-        (VOCAB_MODEL, VOCAB_DECK, "Front", "StudyFront", hide_furigana),
-        (KANJI_MODEL, KANJI_DECK, "Back", "StudyBack", study_back),
-    )
-    configured = []
-    for model, deck, source, derived, transform in targets:
-        note_type = col.models.by_name(model)
-        if note_type and {source, derived} <= {f["name"] for f in note_type["flds"]}:
-            configured.append((search_scope(model, deck), source, derived, transform))
-    result = RefreshResult(ready=len(configured) == len(targets))
-    if not result.ready:
-        return result
-
-    learned = learned_kanji(col)
-    changed_notes = []
-    for query, source, derived, transform in configured:
-        for note_id in col.find_notes(query):
-            note = col.get_note(note_id)
-            display = transform(note[source], learned)
-            if note[derived] != display:
-                note[derived] = display
-                changed_notes.append(note)
-
-    if changed_notes:
-        # A review or import and its display updates undo together when still last.
+    result = RefreshResult(generated={deck: 0 for deck in DECKS})
+    for name, fields in ((VOCAB_MODEL, FIELDS + VOCAB_FIELDS + ('StudyFront',)),
+                         (KANJI_MODEL, FIELDS + ('StudyBack',))):
+        model = col.models.by_name(name)
+        if not model or not set(fields) <= {f['name'] for f in model['flds']}:
+            return result
+    result.ready = True
+    # Review/relearning log entries prove past graduation, including progress synced
+    # while Desktop was closed. Learning answers alone do not prove graduation.
+    reviewed = set(col.db.list('select distinct cid from revlog where type in (1, 2)'))
+    notes = [(name, col.get_note(nid)) for name in (KANJI_MODEL, VOCAB_MODEL)
+             for nid in col.find_notes(f'note:"{name}"')]
+    before = {note.id: tuple(note.fields) for _, note in notes}
+    cards = {note.id: {card.ord: card for card in note.cards()} for _, note in notes}
+    before_cards = {card.id for group in cards.values() for card in group.values()}
+    for name, note in notes:
+        if has_learned(cards[note.id].get(0), reviewed):
+            note['JFZLearned'] = '1'
+        if name == VOCAB_MODEL and has_learned(cards[note.id].get(2), reviewed):
+            note['JFZWordsLearned'] = '1'
+    learned = {char for name, note in notes if name == KANJI_MODEL and note['JFZLearned']
+               and (char := kanji_character(note['Front']))}
+    media_names = {p.name for p in Path(col.media.dir()).glob('*.svg')}
+    for name, note in notes:
+        note['JFZMeaning'] = meaning(note['Back'])
+        if name == KANJI_MODEL:
+            note['StudyBack'] = study_back(note['Back'], learned)
+        else:
+            note['StudyFront'] = hide_furigana(note['Front'], learned)
+            text = written_text(note['Front'])
+            kanji = constituents(text)
+            note['JFZWordsText'] = escape(text)
+            note['JFZWordsBack'] = hide_furigana(note['Back'], constituents(written_text(note['Back'])))
+            if note['JFZLearned'] and kanji and kanji <= learned:
+                note['JFZWordsReady'] = '1'
+            # Always derive from the source, including subsequent TSV corrections.
+            note['JFZWordsFront'] = animated_word(text, media_names) if kanji else ''
+    changed = [note for _, note in notes if tuple(note.fields) != before[note.id]]
+    if changed:
         if not undo_step or col.undo_status().last_step != undo_step:
-            undo_step = col.add_custom_undo_entry("Refresh JFZ furigana")
-        col.update_notes(changed_notes)
-        result.changes = col.merge_undo_entries(undo_step)
-        result.updated = len(changed_notes)
+            undo_step = col.add_custom_undo_entry('Refresh JFZ study cards')
+        result.changes.MergeFrom(col.update_notes(changed))
+        result.updated = len(changed)
+    moves = []
+    for name, note in notes:
+        destinations = {1: 'JFZ Kanji Reversed'} if name == KANJI_MODEL else {
+            1: 'JFZ Vocab Reversed', 2: 'JFZ Kanji Words', 3: 'JFZ Kanji Words Reversed'}
+        priority = next((p for p in PRIORITIES if f'priority::{p}' in note.tags), 'high')
+        for card in note.cards():
+            if card.ord not in destinations:
+                continue  # Original cards retain their IDs, scheduling, and deck assignments.
+            deck = destinations[card.ord]
+            suffix = PRIORITIES[priority if name == KANJI_MODEL or priority != 'very-high' else 'high']
+            destination = col.decks.id(f'{deck}::{suffix}')
+            if card.id not in before_cards:
+                result.generated[deck] += 1
+            # A filtered card's real home is odid. Leave the filtered assignment intact.
+            if card.odid:
+                if card.odid != destination:
+                    card.odid = destination
+                    moves.append(card)
+            elif card.did != destination:
+                card.did = destination
+                moves.append(card)
+    if moves:
+        if not undo_step:
+            undo_step = col.add_custom_undo_entry('Route JFZ study cards')
+        result.changes.MergeFrom(col.update_cards(moves))
+    if undo_step:
+        result.changes.MergeFrom(col.merge_undo_entries(undo_step))
     return result

@@ -7,7 +7,7 @@ from aqt.operations import CollectionOp
 from aqt.qt import qconnect
 from aqt.utils import showWarning, tooltip
 
-from .collection import KANJI_MODEL, RefreshResult, refresh, setup_and_refresh
+from .collection import KANJI_MODEL, VOCAB_MODEL, RefreshResult, refresh, setup_and_refresh
 
 
 class FuriganaAddon:
@@ -24,16 +24,23 @@ class FuriganaAddon:
 
         menu = window.form.menuTools.addMenu("JFZ Furigana")
         setup = menu.addAction("Setup / initialize note types")
-        rebuild = menu.addAction("Rebuild furigana from current kanji progress")
+        rebuild = menu.addAction("Refresh study cards")
         qconnect(setup.triggered, lambda: self.request(setup=True, manual=True))
         qconnect(rebuild.triggered, lambda: self.request(manual=True))
 
+        gui_hooks.top_toolbar_did_init_links.append(self.toolbar_links)
         gui_hooks.collection_did_load.append(self.collection_loaded)
         gui_hooks.profile_will_close.append(self.profile_closing)
         gui_hooks.sync_will_start.append(self.sync_started)
         gui_hooks.sync_did_finish.append(self.sync_finished)
         gui_hooks.reviewer_did_answer_card.append(self.card_answered)
         gui_hooks.operation_did_execute.append(self.operation_finished)
+
+    def toolbar_links(self, links, toolbar):
+        links.append(toolbar.create_link(
+            "jfz-refresh", "JFZ Refresh", lambda: self.request(manual=True),
+            tip="Refresh JFZ progress, generated cards, and furigana",
+        ))
 
     def collection_loaded(self, _col):
         self.closing = False
@@ -53,7 +60,7 @@ class FuriganaAddon:
         self.request()
 
     def card_answered(self, _reviewer, card, _ease):
-        if not self.syncing and card.note_type()["name"] == KANJI_MODEL:
+        if not self.syncing and card.note_type()["name"] in (KANJI_MODEL, VOCAB_MODEL):
             self.request(undoable=True)
 
     def operation_finished(self, changes, initiator):
@@ -62,7 +69,7 @@ class FuriganaAddon:
         # TSV imports through Anki's import screen emit this hook after commit.
         # The note flag also covers imports whose window is no longer focused.
         text_import = isinstance(initiator, ImportDialog) and isinstance(initiator.args, CsvArgs)
-        if changes.note or changes.notetype or changes.deck or text_import:
+        if changes.note or changes.card or changes.notetype or changes.deck or text_import:
             self.request(undoable=changes.note)
 
     def request(self, *, setup=False, manual=False, undoable=False):
@@ -107,13 +114,13 @@ class FuriganaAddon:
                         "Run Tools → JFZ Furigana → Setup / initialize note types first.",
                         parent=self.window,
                     )
-                elif result.updated or result.changes.notetype:
+                elif manual or result.updated or result.changes.notetype or result.changes.card:
                     tooltip(
-                        "JFZ furigana updated. Sync to upload the changes to AnkiWeb.",
-                        period=5500, parent=self.window,
+                        "JFZ refreshed. New cards:<br>" + "<br>".join(
+                            f"{deck}: {count}" for deck, count in result.generated.items()
+                        ) + "<br>Sync to upload changes to AnkiWeb.",
+                        period=10000, parent=self.window,
                     )
-                elif manual:
-                    tooltip("JFZ furigana is up to date.", parent=self.window)
             self.schedule()
 
         def failed(error):

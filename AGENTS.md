@@ -49,7 +49,7 @@ Use KANJIDIC2 for Kun'yomi and On'yomi. Show only the kana supplied by the singl
 
 During a full lesson run, assign Very High priority to kanji in verbs and adjectives explicitly taught by the lesson, including entries under New Verbs and New Adjectives, and to kanji in forms explicitly taught as grammar. Verbs and adjectives qualify even when they are not targets of a separate grammar unit. Use the lesson's `grammars/` summary to identify grammar forms, such as the counter `～こ` (個) or the time suffix `はん` (半). Match each taught kana form to its spelling in the vocabulary TSV. Skip characters that only appear in interchangeable examples, not the verbs, adjectives, or grammar forms explicitly taught. Add qualifying characters to `GRAMMAR_KANJI` in `scripts/generate_kanji.py` and export them in their original lesson TSVs with stable Fronts.
 
-These kanji cards use `Priority: very high`, `priority::very-high`, and `Japanese From Zero Kanji::05 Very High`. The leading zero sorts this subdeck first with Anki's `Deck` gather order. This priority applies only to `JFZ Kanji`. Other kanji take their highest vocabulary priority. See the [kanji import guide](kanji/README.md#import-into-anki) for moving already imported cards in place.
+These kanji cards use `Priority: very high`, `priority::very-high`, and `JFZ Kanji::05 Very High`. The leading zero sorts this subdeck first with Anki's `Deck` gather order. This priority applies only to `JFZ Kanji`. Other kanji take their highest vocabulary priority. See the [kanji import guide](kanji/README.md#import-into-anki) for moving already imported cards in place.
 
 ## Vocabulary extraction objective
 
@@ -126,11 +126,11 @@ Use additional hierarchical tags where applicable:
 
 Use three priority subdecks beneath one parent deck so new cards are introduced by priority without repeated repositioning:
 
-- `Japanese From Zero::10 High`
-- `Japanese From Zero::20 Medium`
-- `Japanese From Zero::30 Low`
+- `JFZ Vocab::10 High`
+- `JFZ Vocab::20 Medium`
+- `JFZ Vocab::30 Low`
 
-The user studies only the parent `Japanese From Zero` deck. Keep the `priority::*` tags as searchable metadata even though deck placement now controls new-card priority. The parent should contain no cards.
+The user studies only the parent `JFZ Vocab` deck. Keep the `priority::*` tags as searchable metadata even though deck placement now controls new-card priority. The parent should contain no cards.
 
 ## File conventions
 
@@ -174,7 +174,7 @@ Keep the existing answer formatting as compact HTML. Preserve Reading, Meaning, 
 Example data row, with literal tab characters between the five columns:
 
 ```text
-<ruby>本<rt>ほん</rt></ruby>	<b>Reading:</b> ほん<br><b>Meaning:</b> book<br><b>Lesson:</b> JFZ1-A<br><b>Priority:</b> high	本	jfz::course1 jfz::lesson-a priority::high	Japanese From Zero::10 High
+<ruby>本<rt>ほん</rt></ruby>	<b>Reading:</b> ほん<br><b>Meaning:</b> book<br><b>Lesson:</b> JFZ1-A<br><b>Priority:</b> high	本	jfz::course1 jfz::lesson-a priority::high	JFZ Vocab::10 High
 ```
 
 Keep the first field stable across exports because Anki uses it to identify duplicates during updates. Do not casually change punctuation, spelling, or reading annotations in that field after import.
@@ -199,6 +199,10 @@ For patterns, replace each placeholder `〜` or `～` with one full-width space 
 
 Validate five columns on every data row, a nonempty plain-Japanese TTS value, unchanged Front/Back/tags/deck on format-only updates, and the existing ruby and priority-routing requirements. No Audio column is permitted.
 
+## Six-deck add-on workflow
+
+See `anki-addon/README.md` for the six-deck workflow and Refresh. Learned status persists through Relearning. Kanji Words requires learned vocabulary AND all original constituent kanji; kana-only notes qualify for Vocab Reversed only. Matching animated kanji/kana cells belong only on non-reversed Kanji Words. Reverse fronts show English Meaning only. Preserve source data, IDs, scheduling, Audio and TSV mappings; leave add-on fields unmapped. Inherit source priorities; the user sets daily limits.
+
 ## Anki import procedure
 
 The user prefers to handle Anki imports manually because automating the Anki UI has been tedious and unreliable. Completing a normal JFZ lesson process means delivering the validated TSV file, not opening or changing Anki. Use Computer Use with Anki only when the user explicitly requests that Codex perform the import or another Anki operation.
@@ -207,9 +211,9 @@ When existing kanji cards need moving after import, provide one pasteable Anki B
 
 When handing off the first TSV after the user resumes this workflow, or whenever the user says they have forgotten the process, include a concise manual import reminder with the exact generated file path. After that, do not repeat the full instructions on every run unless requested.
 
-The study target is the parent deck `Japanese From Zero`, with cards stored in its `10 High`, `20 Medium`, and `30 Low` priority subdecks.
+The study target is the parent deck `JFZ Vocab`, with cards stored in its `10 High`, `20 Medium`, and `30 Low` priority subdecks.
 
-Configure the parent deck with `New Card Gather Order: Deck`. Use `New Card Sort Order: Order gathered`; the tested `Card type, then order gathered` setting is equivalent while every note produces a single recognition card. Set the parent's `New cards/day` to the user's desired total daily allowance. Set each priority subdeck's own new-card allowance high enough not to constrain gathering. When studying the parent, Anki exhausts available High cards first, then fills the remaining daily allowance from Medium, then Low. Due reviews and learning cards remain scheduler-driven across all subdecks.
+Configure the parent deck with `New Card Gather Order: Deck`. Use `New Card Sort Order: Order gathered`; the tested `Card type, then order gathered` setting is equivalent within each logical deck, whose cards share one card type. Set the parent's `New cards/day` to the user's desired total daily allowance. Set each priority subdeck's own new-card allowance high enough not to constrain gathering. When studying the parent, Anki exhausts available High cards first, then fills the remaining daily allowance from Medium, then Low. Due reviews and learning cards remain scheduler-driven across all subdecks.
 
 Current verified Anki state: the shared `Default` preset already uses `Deck` gathering, `Card type, then order gathered`, sequential insertion, and a 20-card daily new limit. This works for the present priority hierarchy. The preset is also used by the user's unrelated Italian deck, so do not modify this shared preset merely to rename the equivalent sort choice or change the JFZ daily limit. If JFZ later needs different settings, create/clone a dedicated JFZ preset and apply it deliberately to the parent and relevant subdecks.
 
@@ -298,7 +302,7 @@ Known limitations of the vocabulary card format:
 
 - Reading, meaning, lesson, and priority are stored together as HTML on the Back rather than as independently searchable fields.
 - The learner already knows hiragana and katakana, so Progressive kana/romaji scaffolding is neither needed nor desired. Kanji must still include furigana.
-- It generates recognition cards only. Do not add reverse/production cards by default because they double the review load.
+- TSVs maintain source notes only. The add-on unlocks the agreed additional card types from these same notes; do not export duplicate notes for derived decks.
 - TTS is plain Japanese in a separate hidden field; Audio remains unmapped and is populated exclusively by HyperTTS. Do not copy or download lesson audio unless the user requests it and usage is permitted.
 - Separating the metadata into individual fields would require changing `JFZ Vocab` and migrating existing notes.
 
