@@ -90,6 +90,51 @@ for card in c.get_note(food).cards():
 count=c.card_count();c.import_csv(ImportCsvRequest(path=str(path),metadata=meta));refresh(c);assert c.card_count()==count
 assert refresh(c).updated==0
 assert c.db.all('select id,type,queue,due,ivl,factor,reps,lapses from cards order by id')==all_schedule
+# No-op reviews/imports must not be reported as add-on updates.
+for note_id, ordinal in [(food, 0), (food, 1), (food, 2), (food, 3), (kanji['食'], 0), (kanji['食'], 1)]:
+ undo=c.add_custom_undo_entry('Ordinary review')
+ card=next(x for x in c.get_note(note_id).cards() if x.ord==ordinal)
+ card.reps+=1;c.update_card(card);c.merge_undo_entries(undo)
+ r=refresh(c,undo)
+ assert r.updated==0 and not any(r.generated.values())
+ assert not any((r.changes.card,r.changes.note,r.changes.notetype,r.changes.deck))
+ assert c.undo_status().last_step==undo
+# An unchanged import must not trigger the same false-positive result.
+undo=c.add_custom_undo_entry('Unchanged TSV import')
+c.import_csv(ImportCsvRequest(path=str(path),metadata=meta));c.merge_undo_entries(undo)
+r=refresh(c,undo);assert r.updated==0 and not r.changes.card and not r.changes.note
+# Real source corrections still report an update.
+n=c.get_note(food);n['Back']=n['Back'].replace('eat corrected','eat updated');c.update_note(n)
+r=refresh(c);assert r.updated>0 and r.changes.note
+# Routing-only refreshes must not swallow a separate edit after an older review.
+review=c.add_custom_undo_entry('Earlier review')
+card=next(x for x in c.get_note(food).cards() if x.ord==0)
+card.reps+=1;c.update_card(card);c.merge_undo_entries(review)
+edit=c.add_custom_undo_entry('Separate user edit')
+n=c.get_note(food);n['TTS']='別の編集';c.update_note(n)
+card=next(x for x in n.cards() if x.ord==1)
+card.did=c.decks.id('JFZ Vocab Reversed::30 Low');c.update_card(card);c.merge_undo_entries(edit)
+r=refresh(c,review)
+assert r.updated==0 and r.changes.card
+assert c.undo_status().undo=='Route JFZ Study Companion cards'
+c.undo();assert c.get_note(food)['TTS']=='別の編集'
+assert c.undo_status().undo=='Separate user edit'
+c.undo();assert c.get_note(food)['TTS']=='たべる'
+print('PASS: ordinary reviews in all six directions and unchanged imports stay silent; real updates report changes; independent Undo preserved')
+# Use Anki's actual scheduler to verify graduation and its associated Undo.
+from anki.scheduler.v3 import CardAnswer
+nid=c.find_notes('Front:おはよう')[0]
+card=c.get_note(nid).cards()[0];card.start_timer()
+states=c._backend.get_scheduling_states(card.id)
+c.sched.answer_card(c.sched.build_answer(card=card,states=states,rating=CardAnswer.Rating.EASY))
+assert c.get_card(card.id).type==2
+r=refresh(c,c.undo_status().last_step)
+assert r.generated['JFZ Vocab Reversed']==1
+assert c.get_note(nid)['JFZLearned']=='1'
+c.undo()
+assert c.get_card(card.id).type==0 and c.get_note(nid)['JFZLearned']==''
+assert len(c.get_note(nid).cards())==1 and refresh(c).updated==0
+print('PASS: actual graduation and generated card undo together without regenerating the reverse')
 print('PASS: migration, both prerequisites, kana exclusion, shared ruby, relearning permanence, all directions, answer/audio safety, independent scheduling, repeat Setup/Refresh/import, source corrections, TSV compatibility')
 print('Disposable collection:',tmp)
 c.close()

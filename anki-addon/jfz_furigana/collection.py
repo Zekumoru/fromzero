@@ -164,6 +164,9 @@ def refresh(col, undo_step=0):
         if not model or not set(fields) <= {f['name'] for f in model['flds']}:
             return result
     result.ready = True
+    # A queued refresh must not absorb edits made after its triggering review.
+    if undo_step and col.undo_status().last_step != undo_step:
+        undo_step = 0
     # Review/relearning log entries prove past graduation, including progress synced
     # while Desktop was closed. Learning answers alone do not prove graduation.
     reviewed = set(col.db.list('select distinct cid from revlog where type in (1, 2)'))
@@ -225,6 +228,8 @@ def refresh(col, undo_step=0):
         if not undo_step:
             undo_step = col.add_custom_undo_entry('Route JFZ Study Companion cards')
         result.changes.MergeFrom(col.update_cards(moves))
-    if undo_step:
+    # A no-op refresh must not inherit its triggering review/import's changes.
+    # Those flags describe Anki's operation, not work performed by this add-on.
+    if undo_step and (changed or moves):
         result.changes.MergeFrom(col.merge_undo_entries(undo_step))
     return result

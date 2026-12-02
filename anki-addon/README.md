@@ -1,8 +1,8 @@
 # JFZ Study Companion for Anki Desktop
 
-## Rename update (2.0.1)
+## Update an existing six-deck installation
 
-If the six-deck add-on is already set up, install the new archive below over the existing installation and restart Anki. No Setup rerun, TSV reimport or full sync is needed for this naming-only update. The internal package ID remains `jfz_furigana` so Anki replaces the existing add-on instead of installing a second copy.
+If the six-deck add-on is already set up, install the new archive below over the existing installation and restart Anki. No Setup rerun, TSV reimport or full sync is needed for this update. The internal package ID remains `jfz_furigana` so Anki replaces the existing add-on instead of installing a second copy.
 
 ## Install / upgrade
 
@@ -28,7 +28,7 @@ Each direction has independent scheduling. The four vocabulary card types share 
 
 **Learned = reached Review once.** Review and Relearning cards initialize as learned; recorded review/relearning history also establishes previous graduation. The status is stored in synced note fields and stays learned through forgetting. Generated cards remain available and hidden furigana stays hidden through Relearning. A manual Undo can undo the associated review and add-on update together.
 
-Use **JFZ Refresh** in the main toolbar or **Tools → JFZ Study Companion → Refresh study cards**. It updates progress, unlocks missing cards, refreshes derived displays and priority routing, and reports new-card counts per deck. Manual Refresh shows all six deck counts in a centered **Refresh complete** dialog that stays open until you press **OK**. Automatic refreshes use a brief notification when changes occur. Repeating it creates no duplicates. It also runs automatically after relevant Desktop reviews, successful TSV imports, collection opening and sync completion.
+Use **JFZ Refresh** in the main toolbar or **Tools → JFZ Study Companion → Refresh study cards**. It updates progress, unlocks missing cards, refreshes derived displays and priority routing, and reports new-card counts per deck. Manual Refresh shows all six deck counts in a centered **Refresh complete** dialog that stays open until you press **OK**. Automatic refreshes notify only when the add-on changes notes or card routing; ordinary review scheduling updates stay silent. Repeating it creates no duplicates. It also runs automatically after relevant Desktop reviews, successful TSV imports, collection opening and sync completion.
 
 After studying on AnkiMobile or AnkiWeb: **sync Desktop → Refresh (automatic after sync, or press the button) → sync again to upload generated cards and display updates**. Reload AnkiWeb afterward. The add-on never initiates a sync, and collection work runs in Anki's serialized background executor, outside active sync.
 
