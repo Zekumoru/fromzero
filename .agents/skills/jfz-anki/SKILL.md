@@ -10,7 +10,7 @@ JFZ Study Companion is installed and active; see [its README](../../../anki-addo
 
 ## Anki import procedure
 
-The user prefers to handle Anki imports manually because automating the Anki UI has been tedious and unreliable. Completing a normal JFZ lesson process means delivering the validated TSV file, not opening or changing Anki. Use Computer Use with Anki only when the user explicitly requests that Codex perform the import or another Anki operation.
+The user handles installation, Setup, imports, deck moves and sync. Codex prepares and verifies repository files; updating cards or the add-on does not authorize live Anki operations.
 
 When existing kanji cards need moving after import, provide one pasteable Anki Browse query in a code block per destination deck, matching only the affected notes by their stable SVG filenames in `Front`. Name the destination deck for each query. The user can select the results and use **Cards → Change Deck** while preserving scheduling. See the [kanji import guide](../../../kanji/README.md#import-into-anki) for the query format.
 
@@ -18,15 +18,13 @@ When handing off the first TSV after the user resumes this workflow, or whenever
 
 Use the original vocabulary priority hierarchy defined in `jfz-vocabulary`; the six-deck add-on README defines the other parents.
 
-Configure the parent deck with `New Card Gather Order: Deck`. Use `New Card Sort Order: Order gathered`; the tested `Card type, then order gathered` setting is equivalent within each logical deck, whose cards share one card type. Set the parent's `New cards/day` to the user's desired total daily allowance. Set each priority subdeck's own new-card allowance high enough not to constrain gathering. When studying the parent, Anki exhausts available High cards first, then fills the remaining daily allowance from Medium, then Low. Due reviews and learning cards remain scheduler-driven across all subdecks.
+The user manages presets and daily limits. Only inspect or change them when explicitly asked. For requested configuration, use `New Card Gather Order: Deck` and `New Card Sort Order: Order gathered`; `Card type, then order gathered` is equivalent within each logical deck. Apply daily allowances at the parent, with subdeck allowances high enough not to constrain gathering. High cards are gathered before Medium and Low; reviews and learning cards remain scheduler-driven.
 
-Previously verified Anki state (recheck locally before changing settings): the shared `Default` preset already uses `Deck` gathering, `Card type, then order gathered`, sequential insertion, and a 20-card daily new limit. This works for the present priority hierarchy. The preset is also used by the user's unrelated Italian deck, so do not modify this shared preset merely to rename the equivalent sort choice or change the JFZ daily limit. If JFZ later needs different settings, create/clone a dedicated JFZ preset and apply it deliberately to the parent and relevant subdecks.
+Historical only: the shared `Default` preset previously used Deck gathering, `Card type, then order gathered`, sequential insertion and 20 new cards/day, and also served the Italian deck. Do not assume these are current settings or recheck automatically. Preserve unrelated/shared settings when making explicitly requested changes.
 
-The TSV preamble can cause Anki to create the deck automatically; creating it separately is usually unnecessary. In the tested macOS Anki version, use `File > Import...` because the bottom `Import File` and `Create Deck` controls can open dialogs that are poorly exposed to accessibility automation.
+The TSV preamble can create the destination deck automatically; the user normally does not need to create it separately.
 
-In the file picker, `Command+Shift+G` can navigate directly to the absolute TSV path.
-
-Before importing vocabulary TSVs, verify:
+For the user's manual vocabulary import, the checklist is:
 
 - Separator is `Tab`.
 - `Allow HTML in fields` is enabled.
@@ -41,32 +39,11 @@ Before importing vocabulary TSVs, verify:
 
 The `#columns` directive labels columns but did not automatically produce the correct Back/Tags mapping in the tested Anki version. Always inspect Front/Back/TTS/Tags/Deck mapping and confirm Audio is unmapped before pressing Import.
 
-After import, verify the import summary and visually confirm the deck's new-card count. Do not sync Anki unless the user explicitly requests it, since syncing transmits changes to AnkiWeb.
+The user verifies the import summary and deck's new-card count after importing. Do not open Anki to perform these checks or sync as part of the repository handoff.
 
-### Efficient Anki UI playbook
+Changing a TSV's first field makes Anki treat it as a new note. Preserve stable Front identifiers for updates; a separately requested identity-preserving migration is required when they must change. Do not delete/recreate cards to apply ordinary corrections.
 
-Use this sequence for repeatable imports and updates:
-
-1. If Anki's Browse window is open, close only that window to return to the main window. Do not edit notes individually when a TSV update can do the job.
-2. Open Import with `Command+Shift+I`. This was more reliable than clicking the bottom `Import File` control.
-3. In the macOS file chooser, press `Command+Shift+G` immediately. Set the path field to the absolute TSV path, such as `/Users/zekumoru/fromzero/vocabs/jfz1-lesson-a.tsv`, and press Return.
-4. Returning from `Go to Folder` selects the file. Fetch fresh UI state, verify that the intended TSV row is selected and that the `Open` button is enabled, then click `Open`.
-5. In Anki's import screen, scroll down to `Field mapping`. Verify the mappings using the import checklist above every time (for kanji TSVs, use the four-column mapping in `jfz-kanji`); do not assume the previous mapping persisted.
-6. Confirm the existing-note update and match-scope settings in that checklist before re-importing corrected material.
-7. Import and inspect the results. The accessibility tree may expose only `18 notes found`; use a screenshot when the added/updated/skipped counts are visually present but absent from the tree.
-8. Close the result window and verify that the deck did not unexpectedly gain cards after an update. Do not treat the deck list's `New` number as the total collection size: Anki caps that display at the deck's daily new-card limit (20 in the current setup). Use the import summary or Browse note count for total added cards.
-
-Avoid these unreliable paths:
-
-- Do not create the deck separately before importing. The TSV `#deck` directive creates it.
-- Do not type a deck name after clicking `Create Deck` unless a visible, freshly inspected text field is present. In testing, text sent to an unexposed modal was interpreted as Anki shortcuts and opened the Add window.
-- Do not rely on accessibility clicks against file-list rows when the macOS chooser has horizontally scrolled or stale indices. Prefer `Command+Shift+G` with the absolute file path.
-- Do not send `Command+Shift+G` until the actual macOS file chooser is open; otherwise keystrokes and path characters can trigger unrelated Anki shortcuts.
-- Do not reuse element indices after any click, scroll, menu opening, or window change. Fetch fresh application state first.
-- In a mapping popover, the desired column can be visually or accessibly omitted below the focused column. Use `Down`, then `Return` as needed, and verify the selected column label instead of repeatedly reopening the menu; Tags is now `4: Tags`.
-- The main-window `Browse` control can trigger a transient Computer Use `noWindowsAvailable` error during the secondary-window transition. Anki app targeting may also re-raise the main window even when Browse is foreground and the main window was manually minimized. This is a control/accessibility failure, not an Anki database error. Retry a fresh state once. If Browse still cannot remain exposed, do not send blind destructive keystrokes. For an explicitly authorized destructive replacement only, ask the user to search the exact lesson tag, verify the result count, select the affected notes, and delete manually before automating the replacement import through the reliable main-window flow. Otherwise stop and report the blocker; prefer identity-preserving updates.
-
-Changing the first field in a TSV causes Anki to treat the row as a new note instead of an update. When retrofitting mandatory HTML ruby onto already imported fronts, do not simply re-import changed first fields because that creates duplicates. Use a deliberate migration: either edit the existing Anki notes while preserving their identities, or—after warning that scheduling history will be lost—delete and cleanly re-import the affected cards. Ask the user before any destructive delete/replace operation.
+Use the [legacy UI playbook](references/anki-ui.md) only for an explicitly requested live Anki operation.
 
 ## Compound deconstruction display contract
 
@@ -81,7 +58,7 @@ The vocabulary skill owns the linguistic and source-HTML rules. Study Companion 
 
 For changes affecting the add-on, use its disposable-collection verification suite (`anki-addon/verify.py`, with the backend command in the [README](../../../anki-addon/README.md)). Maintain regression coverage for eligible compounds, mixed kana/kanji, notes without deconstruction, unlearned/partly learned/fully learned constituents, grouped ruby, persistent Relearning, all four vocabulary answers, absence of deconstruction on questions, unchanged source fields and audio, stable note/card IDs and scheduling, correct mappings, and repeat import/refresh without duplicates. Rebuild the distributable add-on archive when implementation changes.
 
-Any explicitly authorized schema or template upgrade must be identity-preserving and repeatable; document whether it requires a full sync. For authorized bulk source corrections or upgrades, validate source data and back up the collection first, obtain the latest synced progress with the user's authorization, use the existing-note update procedure above, and refresh derived cards. Verify counts, scheduling and answer rendering. Never sync without explicit authorization or reset/recreate cards to apply source corrections.
+Schema and template upgrades must preserve identities and be repeatable; document any full-sync requirement. Validate source corrections and upgrades in disposable collections, then give the user the necessary backup, sync, import, Setup and Refresh instructions. Do not perform live steps unless explicitly requested or reset/recreate cards to apply source corrections.
 
 ## Historical implementation notes
 

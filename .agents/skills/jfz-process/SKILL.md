@@ -14,7 +14,7 @@ For the operative commands defined in root `AGENTS.md`, run the full workflow fo
 2. Apply `jfz-vocabulary` to select, annotate, prioritize, deconstruct and validate vocabulary. Apply `jfz-grammar` to the Grammar and Q&A sections.
 3. Vocabulary and grammar extraction may run concurrently or share a single source-reading pass, as available. Inspect independent data and plan kanji updates in parallel when practical; do not make competing navigation actions against the same Safari tab. Save the validated vocabulary TSV before invoking the kanji generator; use the lesson grammar summary for grammar-kanji priority.
 4. Apply `jfz-kanji` to check all selected words, create missing kanji cards, add uncovered readings, and apply grammar-kanji priority. Preserve earlier lesson ownership and stable identifiers. 
-5. Verify the vocabulary and kanji TSVs and the grammar Markdown file using their respective skills. Report the results and any exclusions. Do not import into Anki by default.
+5. Verify the vocabulary and kanji TSVs and the grammar Markdown file. Deliver files for manual import and report exclusions. Requested temporary combined imports go in the repository root and include earlier-card updates; keep individual lesson files. Delete temporary imports, commit and push only when asked.
 
 For a direct single-task request, follow only the relevant extraction/generation workflow(s), and use this skill's navigation and reporting guidance as needed. Do not treat reading this skill as authorization to run all three tasks. Skip Lesson Quiz and kana-only drills during a full lesson run; only inspect them if explicitly requested for a separate authorized task.
 

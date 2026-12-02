@@ -76,7 +76,7 @@ For original vocabulary study, the user studies the parent `JFZ Vocab` deck, not
 
 ## File conventions
 
-Save generated vocabulary TSVs in `vocabs/`. Use one file per lesson unless the user asks for a combined export.
+Save generated vocabulary TSVs in `vocabs/`, one per lesson. Requested temporary combined imports go in the repository root and include new and updated earlier cards. Keep individual lesson files; delete temporary exports, commit and push only when asked.
 
 Filename pattern:
 
