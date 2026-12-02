@@ -225,7 +225,11 @@ def check_deconstruction_state(expected_sections):
             question, answer = card.question(), card.answer()
             assert 'Deconstruction:' not in question and 'Inhaling smoke' not in question
             assert 'complete pronunciation' in answer
-            assert any(getattr(tag, 'filename', '') == 'preserved.mp3' for tag in card.answer_av_tags())
+            if card.ord == 0:
+                assert not card.answer_av_tags()
+                assert any(getattr(tag, 'filename', '') == 'preserved.mp3' for tag in card.question_av_tags())
+            else:
+                assert any(getattr(tag, 'filename', '') == 'preserved.mp3' for tag in card.answer_av_tags())
             if expected is not None:
                 assert '<b>Deconstruction:</b> ' + expected + '<br><b>Usage:' in answer
             else:
@@ -278,6 +282,48 @@ assert upgrade.db.all(schedule_sql) == schedules and upgrade.card_count() == cou
 upgrade.import_csv(ImportCsvRequest(path=str(import_path),metadata=metadata))
 assert refresh(upgrade).updated == 0
 assert upgrade.card_count() == count
+# Test Anki's actual R replay path, rather than only inspecting template text.
+from aqt.reviewer import replay_audio
+from aqt.sound import av_player
+
+def replayed(card, question_side):
+    played=[]
+    original=av_player.play_tags
+    av_player.play_tags=lambda tags: played.extend(tags)
+    try:
+        replay_audio(card, question_side)
+    finally:
+        av_player.play_tags=original
+    return [getattr(tag,'filename','') for tag in played]
+
+for nid in notes:
+    for card in upgrade.get_note(nid).cards():
+        expected='preserved.mp3'
+        assert replayed(card,False)==[expected]
+        assert replayed(card,True)==([expected] if card.ord==0 else [])
+# Setup also repairs already-patched 2.1.0 answers containing the duplicate.
+model=upgrade.models.by_name('JFZ Vocab')
+model['tmpls'][0]['afmt']+='{{Audio}}{{Audio}}'
+upgrade.models.update_dict(model)
+card=upgrade.get_note(notes[0]).cards()[0]
+assert replayed(card,False)==['preserved.mp3']*3
+before_schedule=upgrade.db.all(schedule_sql)
+before_fields={nid:tuple(upgrade.get_note(nid).fields) for nid in notes}
+setup_and_refresh(upgrade)
+assert replayed(upgrade.get_note(notes[0]).cards()[0],False)==['preserved.mp3']
+assert upgrade.db.all(schedule_sql)==before_schedule
+assert all(tuple(upgrade.get_note(nid).fields)==values for nid,values in before_fields.items())
+# If a user has audio only on the answer, retain that single playback.
+model=upgrade.models.by_name('JFZ Vocab')
+model['tmpls'][0]['qfmt']=model['tmpls'][0]['qfmt'].replace('{{Audio}}','')
+model['tmpls'][0]['afmt']+='{{Audio}}'
+upgrade.models.update_dict(model)
+setup_and_refresh(upgrade)
+card=upgrade.get_note(notes[0]).cards()[0]
+assert replayed(card,True)==[] and replayed(card,False)==['preserved.mp3']
+assert upgrade.db.all(schedule_sql)==before_schedule
+assert setup_and_refresh(upgrade).updated==0
+print('PASS: R plays once before/after answers, all vocabulary directions, existing template repair, answer-only audio and source/schedule preservation')
 upgrade.close()
 print('PASS: existing six-deck schema/template upgrade, source preservation, deconstruction in all four answers only, unknown/partial/full/grouped/mixed readings, persistent Relearning, repeat imports/Setup/Refresh, mappings, IDs/scheduling/audio')
 

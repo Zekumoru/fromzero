@@ -64,6 +64,12 @@ def prepare_notetype(col, name, source, derived):
                 template["afmt"] = front_side.sub(lambda _: original_side, answer)
             elif not field_references("Front").search(answer):
                 template["afmt"] = "<div>{{Front}}</div>\n" + answer
+    if name == VOCAB_MODEL:
+        template = model["tmpls"][0]
+        if field_references("Audio").search(template["qfmt"]):
+            # R on the answer already replays the question's audio through Anki.
+            # Copying it into the answer as well queues the same clip twice.
+            template["afmt"] = field_references("Audio").sub("", template["afmt"])
     if not any("{{#" + derived + "}}" in t[modified_side] for t in model["tmpls"]):
         raise ValueError(f"No {source} field reference found in the {name} card template.")
     return model if model != original else None

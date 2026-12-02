@@ -2,6 +2,8 @@
 
 ## Update an existing six-deck installation
 
+For **2.1.1 audio replay fix**, install the archive, restart Anki and run **Tools → JFZ Study Companion → Setup / initialize note types** once to repair the existing vocabulary answer template. No TSV reimport is needed. Original vocabulary cards keep their audio on the question; Anki's normal R replay includes that question audio on the answer. Reversed and Kanji Words cards retain their answer audio. Audio fields, card identities, scheduling and deck settings are unchanged.
+
 For **2.1.0 compound deconstructions**, back up your collection and sync Desktop to receive your latest mobile/web progress first. Install the archive below and restart Anki, then run **Tools → JFZ Study Companion → Setup / initialize note types** once. Setup appends the derived `StudyBack` field to `JFZ Vocab` and patches existing answer templates in place; it preserves note/card identities, scheduling, Audio and original source fields. The internal package ID remains `jfz_furigana`, so this upgrades the existing add-on.
 
 Import the updated vocabulary TSV(s) using **Existing notes → Update**, **Match scope → Note type**, and the mappings below. Leave Audio and every add-on field unmapped. Display fields refresh automatically after import; **JFZ Refresh** can confirm the result. These are manual user steps; the repository scripts never open or modify your live profile.
