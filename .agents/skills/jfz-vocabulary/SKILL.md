@@ -139,11 +139,11 @@ For patterns, replace each placeholder `〜` or `～` with one full-width space 
 
 `Audio` is reserved exclusively for HyperTTS. Codex must not populate or modify it, generate audio filenames, `[sound:...]` tags, URLs, or audio data. Do not include Audio even as a blank TSV column; leave it unmapped during imports so future updates cannot overwrite generated audio.
 
-Validate five columns on every data row, a nonempty plain-Japanese TTS value, unchanged Front/Back/tags/deck on format-only updates, and the existing ruby, deconstruction eligibility and priority-routing requirements. No Audio column is permitted. For the deconstruction backfill, apply the narrower changes-only rule below.
+Validate five columns on every data row, a nonempty plain-Japanese TTS value, unchanged Front/Back/tags/deck on format-only updates, and the existing ruby, deconstruction eligibility and priority-routing requirements. No Audio column is permitted. For deconstruction-only edits, apply the changes-only rules below.
 
 ## Compound kanji deconstruction
 
-Generate a compact deconstruction as part of vocabulary processing, including when backfilling existing vocabulary TSVs. It belongs to the source data, not a separately generated explanation in the add-on.
+Generate a compact deconstruction as part of vocabulary processing for new entries and explicitly requested revisions of existing entries. It belongs to the source data, not a separately generated explanation in the add-on.
 
 ### Eligibility
 
@@ -156,17 +156,17 @@ Generate a compact deconstruction as part of vocabulary processing, including wh
 - Preserve the exact existing JFZ Meaning. Explain what each constituent kanji contributes in this word, using short contextual English glosses rather than indiscriminate dictionary gloss lists. Use meaningful groupings for longer words when helpful while accounting for the individual kanji. For mixed forms, include the constituent's kana when that makes the construction clearer (e.g. 乗り + 換え). Prefer the source word's actual readings and verified segmentation. For inseparable/irregular whole-word readings, retain a correctly annotated whole-word unit rather than inventing individual readings. Verify linguistic accuracy; do not imply a mnemonic or speculative literal gloss is historical etymology.
 - Use the selected two-line design: constituent kanji/units with parenthesized English glosses separated by ` + `, followed by `→ ` and a brief literal or compositional interpretation. Keep both lines compact. Omit the arrow line only if it cannot add a faithful useful interpretation; never invent a literal explanation to fill the format. No long prose, unrelated examples, romaji, or repeated dictionary senses.
 - Insert one labeled logical section immediately after the existing Meaning and before any following Usage/Lesson/Priority/other sections. Store it inside the existing `Back` HTML (not a separate TSV column or source Anki field). The exact bold `Deconstruction:` label provides a stable boundary for the existing Meaning parser. Use `<br>` for line breaks, with the arrow on its own line; preserve the current compact HTML format. The label is not part of Meaning and must never leak to a reverse question. Do not embed extra tabs or physical line breaks in a TSV data row.
-- All Japanese kanji in this section must have accurate HTML ruby furigana in the stored source. Where readings are explicitly known, annotate individual constituents so the add-on can hide each learned kanji's reading independently. Use whole-word/group ruby when a reading cannot safely be split. For example, the new section for 喫煙 is:
+- All Japanese kanji in this section must have accurate HTML ruby furigana in the stored source. Where readings are explicitly known, annotate individual constituents so the add-on can hide each learned kanji's reading independently. Use whole-word/group ruby when a reading cannot safely be split. For example, the section for 喫煙 is:
 
 ```html
 <b>Deconstruction:</b> <ruby>喫<rt>きつ</rt></ruby> (consume) + <ruby>煙<rt>えん</rt></ruby> (smoke)<br>→ Inhaling smoke
 ```
 
-  In the full Back, prepend the existing `<br>` separator and preserve every other section. This is supplementary explanation, not a replacement translation. It must appear only on answers of all four vocabulary-derived card types, with furigana progressively hidden using learned constituent kanji. The source remains fully annotated; see `jfz-anki` for the display implementation and tests. The individual-kanji note types do not receive a compound deconstruction; their example-selection and formatting rules are unchanged.
+  In the full Back, prepend the existing `<br>` separator and preserve every other section. This is supplementary explanation, not a replacement translation. It must appear only on answers of all four vocabulary-derived card types, with furigana progressively hidden using learned constituent kanji. The source remains fully annotated; see `jfz-anki` for the display contract and maintenance requirements. The individual-kanji note types do not receive a compound deconstruction; their example-selection and formatting rules are unchanged.
 
-### Existing data backfill
+### Deconstruction maintenance
 
-When explicitly asked to retrofit this rule, inspect all existing `vocabs/jfz*-lesson-*.tsv` files, filter and review candidate entries individually, and insert or update exactly one Deconstruction section per eligible row. Reconcile all candidates as eligible, ineligible or requiring linguistic clarification; do not silently skip a file or manufacture a reading. Re-running the backfill must be idempotent. Preserve row order, headers, Front, TTS, Tags, Deck, exact Meaning and all unrelated Back HTML; do not regenerate individual-kanji TSVs/SVGs solely for this change. Validate the entire corpus and review the diff before handoff. Report counts for updated entries, exclusions/uncertainties, and affected files. Use `jfz-anki` for any separately requested live update and add-on compatibility work. Normal lesson runs follow the same content and eligibility rules for their new or updated vocabulary rows.
+For explicitly requested deconstruction-only revisions, inspect the requested scope (all vocabulary TSVs when a corpus-wide review is requested). Review candidates individually and reconcile them as eligible, ineligible or requiring linguistic clarification; do not silently skip in-scope files or manufacture readings. Maintain exactly one Deconstruction section per eligible row and none for ineligible rows. Repeated revisions must be idempotent. Preserve row order, headers, Front, TTS, Tags, Deck, exact Meaning and all unrelated Back HTML; do not regenerate individual-kanji TSVs/SVGs solely for deconstruction changes. Validate the affected data, review the diff and report updated entries, exclusions/uncertainties and affected files. Use `jfz-anki` for separately requested live updates and add-on maintenance. Normal lesson processing follows the same content and eligibility rules for its new or updated entries.
 
 ## Prior terminology correction
 
