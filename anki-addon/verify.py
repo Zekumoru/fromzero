@@ -151,6 +151,12 @@ template['afmt'] = '<section class="custom">{{Front}}<hr>{{Back}}</section>{{Aud
 upgrade.models.add_template(model, template)
 for title, question, answer in extra_templates('JFZ Vocab', '{{Audio}}'):
     template = upgrade.models.new_template(title)
+    if title == 'JFZ Vocab Reversed':
+        answer = '<div>{{Front}}</div><hr id=answer>{{Back}}{{Audio}}'
+    elif title == 'JFZ Kanji Words':
+        answer = '{{JFZWordsFront}}<hr id=answer>{{JFZWordsBack}}{{Audio}}'
+    else:
+        answer = '{{JFZWordsText}}<hr id=answer>{{JFZWordsBack}}{{Audio}}'
     template.update(qfmt=question, afmt=answer)
     upgrade.models.add_template(model, template)
 upgrade.models.add(model)
@@ -198,13 +204,17 @@ source_snapshot = {nid: tuple(upgrade.get_note(nid)[f] for f in ['Front','Back',
 schedule_sql = 'select id,nid,ord,type,queue,due,ivl,factor,reps,lapses,left,odue from cards order by id'
 schedules = upgrade.db.all(schedule_sql)
 model_id = upgrade.models.by_name('JFZ Vocab')['id']
+other_templates = [dict(t) for t in upgrade.models.by_name('JFZ Vocab')['tmpls'][2:]]
 setup_and_refresh(upgrade)
 assert upgrade.models.by_name('JFZ Vocab')['id'] == model_id
 assert upgrade.db.all(schedule_sql) == schedules
 assert upgrade.models.by_name('JFZ Vocab')['tmpls'][0]['afmt'].startswith('<section class="custom">{{Front}}<hr>')
 assert len(upgrade.get_note(notes[0]).cards()) == 4
-assert [f['name'] for f in upgrade.models.by_name('JFZ Vocab')['flds']][:-1] == legacy_fields
-assert upgrade.models.by_name('JFZ Vocab')['flds'][-1]['name'] == 'StudyBack'
+assert [f['name'] for f in upgrade.models.by_name('JFZ Vocab')['flds']][:-3] == legacy_fields
+assert [f['name'] for f in upgrade.models.by_name('JFZ Vocab')['flds']][-3:] == ['StudyBack', 'JFZReverseBack', 'JFZWordsReverseBack']
+for before, after in zip(other_templates, upgrade.models.by_name('JFZ Vocab')['tmpls'][2:]):
+    assert {k:v for k,v in before.items() if k != 'afmt'} == {k:v for k,v in after.items() if k != 'afmt'}
+    assert before['afmt'] != after['afmt']
 
 def check_deconstruction_state(expected_sections):
     for nid, expected in zip(notes, expected_sections):
@@ -216,20 +226,27 @@ def check_deconstruction_state(expected_sections):
         else:
             assert '<b>Deconstruction:</b> ' + expected + '<br><b>Usage:' in note['StudyBack']
             assert '<b>Deconstruction:</b> ' + expected + '<br><b>Usage:' in note['JFZWordsBack']
-        # Outside the deconstruction, vocabulary keeps annotations; Words retains
-        # its existing unannotated display. Full Reading is never removed.
+        # Source Reading stays intact. Both reversed vocabulary directions use
+        # the original fully annotated Front under the Japanese label.
         assert '<ruby>外<rt>そと</rt></ruby><ruby>喫<rt>きつ</rt></ruby>' in note['StudyBack']
         assert '<ruby>外' not in note['JFZWordsBack']
         assert 'Reading:</b> complete pronunciation' in note['StudyBack']
         for card in note.cards():
             question, answer = card.question(), card.answer()
             assert 'Deconstruction:' not in question and 'Inhaling smoke' not in question
-            assert 'complete pronunciation' in answer
-            if card.ord == 0:
-                assert not card.answer_av_tags()
-                assert any(getattr(tag, 'filename', '') == 'preserved.mp3' for tag in card.question_av_tags())
+            if card.ord in (1, 3):
+                heading, details = answer.split('<hr id=answer>', 1)
+                assert 'original English' in heading
+                assert '<b>Japanese:</b>' in details and note['Front'] in details
+                assert '<b>Reading:</b>' not in details and '<b>Meaning:</b>' not in details
+                assert 'complete pronunciation' not in details
+                if card.ord == 1:
+                    assert '<ruby>外<rt>そと</rt></ruby><ruby>喫<rt>きつ</rt></ruby>' in details
+                else:
+                    assert '<ruby>外' not in details
             else:
-                assert any(getattr(tag, 'filename', '') == 'preserved.mp3' for tag in card.answer_av_tags())
+                assert 'complete pronunciation' in answer
+            assert any(getattr(tag, 'filename', '') == 'preserved.mp3' for tag in card.answer_av_tags())
             if expected is not None:
                 assert '<b>Deconstruction:</b> ' + expected + '<br><b>Usage:' in answer
             else:
@@ -273,10 +290,12 @@ with import_path.open('w', newline='') as stream:
     stream.write('#separator:Tab\n#html:true\n#notetype:JFZ Vocab\n#tags column:4\n#deck column:5\n#columns:Front\tBack\tTTS\tTags\tDeck\n')
     csv.writer(stream, delimiter='\t', lineterminator='\n').writerow([note['Front'], corrected, note['TTS'], 'priority::high', 'JFZ Vocab::10 High'])
 metadata = upgrade.get_csv_metadata(str(import_path), None)
-assert list(metadata.global_notetype.field_columns) == [1,2,3] + [0]*10
+assert list(metadata.global_notetype.field_columns) == [1,2,3] + [0]*12
 upgrade.import_csv(ImportCsvRequest(path=str(import_path),metadata=metadata));refresh(upgrade)
 assert upgrade.get_note(note.id)['Audio'] == '[sound:preserved.mp3]'
 assert 'Consuming smoke' in upgrade.get_note(note.id)['StudyBack']
+assert 'Consuming smoke' in upgrade.get_note(note.id)['JFZReverseBack']
+assert 'Consuming smoke' in upgrade.get_note(note.id)['JFZWordsReverseBack']
 assert 'Inhaling smoke' not in upgrade.get_note(note.id)['JFZWordsBack']
 assert upgrade.db.all(schedule_sql) == schedules and upgrade.card_count() == count
 upgrade.import_csv(ImportCsvRequest(path=str(import_path),metadata=metadata))
@@ -284,7 +303,7 @@ assert refresh(upgrade).updated == 0
 assert upgrade.card_count() == count
 # Test Anki's actual R replay path, rather than only inspecting template text.
 from aqt.reviewer import replay_audio
-from aqt.sound import av_player
+from aqt.sound import av_player, av_refs_to_play_icons, play_clicked_audio
 
 def replayed(card, question_side):
     played=[]
@@ -296,34 +315,145 @@ def replayed(card, question_side):
         av_player.play_tags=original
     return [getattr(tag,'filename','') for tag in played]
 
+# Native audio on both sides preserves reveal autoplay. Anki's documented
+# replay policy controls whether R includes the question again on the answer.
+card=upgrade.get_note(notes[0]).cards()[0]
+config=upgrade.decks.config_dict_for_deck_id(card.current_deck_id())
+config['replayq']=True;upgrade.decks.update_config(config)
+assert replayed(card,False)==['preserved.mp3']*2
+reversed_card = next(c for c in upgrade.get_note(notes[0]).cards() if c.ord == 1)
+assert replayed(reversed_card,False)==['preserved.mp3']
+config['replayq']=False;upgrade.decks.update_config(config)
 for nid in notes:
     for card in upgrade.get_note(nid).cards():
-        expected='preserved.mp3'
-        assert replayed(card,False)==[expected]
-        assert replayed(card,True)==([expected] if card.ord==0 else [])
-# Setup also repairs already-patched 2.1.0 answers containing the duplicate.
-model=upgrade.models.by_name('JFZ Vocab')
-model['tmpls'][0]['afmt']+='{{Audio}}{{Audio}}'
-upgrade.models.update_dict(model)
-card=upgrade.get_note(notes[0]).cards()[0]
-assert replayed(card,False)==['preserved.mp3']*3
+        assert replayed(card,False)==['preserved.mp3']
+        assert replayed(card,True)==(['preserved.mp3'] if card.ord==0 else [])
+        assert card.autoplay() and len(card.answer_av_tags())==1
+        import re
+        html=av_refs_to_play_icons(card.answer())
+        commands=re.findall(r"pycmd\('([^']+)'\)",html)
+        assert len(commands)==1 and 'replay-button soundLink' in html
+        if card.ord == 2:
+            assert html.index('replay-button') < html.index(upgrade.get_note(nid)['JFZWordsFront'])
+        played=[];original=av_player.play_tags
+        av_player.play_tags=lambda tags:played.extend(tags)
+        try:play_clicked_audio(commands[0],card)
+        finally:av_player.play_tags=original
+        assert [getattr(tag,'filename','') for tag in played]==['preserved.mp3']
+
+# Reproduce the actual saved left-audio layout, corrupted by each bad release.
+question_row='<div class="front-row"><span class="front-audio">{{Audio}}</span><span class="front-text">{{Front}}</span></div>'
+answer_row=question_row+'<hr>{{Back}}'
 before_schedule=upgrade.db.all(schedule_sql)
 before_fields={nid:tuple(upgrade.get_note(nid).fields) for nid in notes}
-setup_and_refresh(upgrade)
-assert replayed(upgrade.get_note(notes[0]).cards()[0],False)==['preserved.mp3']
-assert upgrade.db.all(schedule_sql)==before_schedule
-assert all(tuple(upgrade.get_note(nid).fields)==values for nid,values in before_fields.items())
-# If a user has audio only on the answer, retain that single playback.
+configs_before=upgrade.decks.all_config()
+for version in ('2.1.1','2.1.2'):
+    model=upgrade.models.by_name('JFZ Vocab')
+    model['tmpls'][0]['qfmt']=display_field(question_row,'Front','StudyFront')
+    broken=answer_row.replace('{{Audio}}','')
+    if version=='2.1.2':
+        broken=broken.replace('{{Front}}','{{Front}}{{#Audio}}[anki:play:q:0]{{/Audio}}')
+    model['tmpls'][0]['afmt']=display_field(broken,'Back','StudyBack')
+    upgrade.models.update_dict(model)
+    setup_and_refresh(upgrade)
+    model=upgrade.models.by_name('JFZ Vocab')
+    assert model['tmpls'][0]['afmt']==display_field(answer_row,'Back','StudyBack')
+    card=upgrade.get_note(notes[0]).cards()[0]
+    html=av_refs_to_play_icons(card.answer())
+    assert html.index('replay-button')<html.index('<ruby>')
+    assert card.autoplay() and len(card.answer_av_tags())==1
+    assert replayed(card,False)==['preserved.mp3']
+    assert upgrade.db.all(schedule_sql)==before_schedule
+    assert all(tuple(upgrade.get_note(nid).fields)==values for nid,values in before_fields.items())
+    assert upgrade.decks.all_config()==configs_before
+    setup_and_refresh(upgrade)
+    assert upgrade.models.by_name('JFZ Vocab')==model
+
+note=upgrade.get_note(notes[0]);saved_audio=note['Audio'];note['Audio']='';upgrade.update_note(note)
+card=upgrade.get_note(notes[0]).cards()[0]
+assert 'replay-button' not in av_refs_to_play_icons(card.answer()) and replayed(card,False)==[]
+note['Audio']='[sound:first.mp3][sound:second.mp3]';upgrade.update_note(note)
+card=upgrade.get_note(notes[0]).cards()[0]
+assert replayed(card,False)==['first.mp3','second.mp3']
+assert len(card.answer_av_tags())==2 and av_refs_to_play_icons(card.answer()).count('replay-button soundLink')==2
+note['Audio']=saved_audio;upgrade.update_note(note)
+# An answer-only template remains untouched and playable.
 model=upgrade.models.by_name('JFZ Vocab')
 model['tmpls'][0]['qfmt']=model['tmpls'][0]['qfmt'].replace('{{Audio}}','')
-model['tmpls'][0]['afmt']+='{{Audio}}'
-upgrade.models.update_dict(model)
-setup_and_refresh(upgrade)
+upgrade.models.update_dict(model);setup_and_refresh(upgrade)
 card=upgrade.get_note(notes[0]).cards()[0]
 assert replayed(card,True)==[] and replayed(card,False)==['preserved.mp3']
-assert upgrade.db.all(schedule_sql)==before_schedule
-assert setup_and_refresh(upgrade).updated==0
-print('PASS: R plays once before/after answers, all vocabulary directions, existing template repair, answer-only audio and source/schedule preservation')
+assert 'replay-button' in av_refs_to_play_icons(card.answer())
+assert upgrade.db.all(schedule_sql)==before_schedule and upgrade.decks.all_config()==configs_before
+print('PASS: original audio position, answer autoplay, clickable native buttons, native R policy, all vocabulary directions, 2.1.1/2.1.2 repair, idempotence, empty/multiple/answer-only clips; source, scheduling and presets preserved')
+
+# Apply the requested reversed layouts to every actual vocabulary spelling,
+# including all existing ruby alternatives and Reading-only pronunciation notes.
+from jfz_furigana.words import meaning
+corpus = []
+for path in sorted((ROOT/'vocabs').glob('*.tsv')):
+    for row in csv.reader([line for line in path.read_text().splitlines() if not line.startswith('#')], delimiter='\t'):
+        if len(row) != 5:
+            continue
+        note = upgrade.new_note(upgrade.models.by_name('JFZ Vocab'))
+        for field, value in zip(['Front','Back','TTS'], row):
+            note[field] = value
+        note['Audio'] = '[sound:corpus.mp3]'
+        note['JFZLearned'] = '1'
+        if any('\u3400' <= ch <= '\u9fff' for ch in written_text(row[0])):
+            note['JFZWordsReady'] = note['JFZWordsLearned'] = '1'
+        note.tags = row[3].split()
+        upgrade.add_note(note, upgrade.decks.id(row[4]))
+        corpus.append((note.id, tuple(note[f] for f in ['Front','Back','TTS','Audio']), note.guid))
+refresh(upgrade)
+corpus_schedules = upgrade.db.all(schedule_sql)
+for nid, original, guid in corpus:
+    note = upgrade.get_note(nid)
+    assert tuple(note[f] for f in ['Front','Back','TTS','Audio']) == original and note.guid == guid
+    for card in note.cards():
+        if card.ord not in (1, 3):
+            continue
+        question, answer = card.question(), card.answer()
+        heading, details = answer.split('<hr id=answer>', 1)
+        assert meaning(note['Back']) in question and meaning(note['Back']) in heading
+        assert details.startswith('<b>Japanese:</b> [anki:play:a:0] ' + note['Front'])
+        assert '<b>Reading:</b>' not in details and '<b>Meaning:</b>' not in details
+        for label in ['Deconstruction','Usage','Lesson','Priority']:
+            assert ('<b>'+label+':</b>' in details) == ('<b>'+label+':</b>' in note['Back'])
+        assert not card.question_av_tags() and len(card.answer_av_tags()) == 1
+        assert replayed(card,False) == ['corpus.mp3']
+        icons = av_refs_to_play_icons(answer)
+        japanese = icons.index('<b>Japanese:</b>')
+        assert icons.index('replay-button', japanese) < icons.index(note['Front'], japanese)
+assert len(corpus) > 0
+kanji_corpus = []
+for path in sorted((ROOT/'kanji').glob('*.tsv')):
+    for row in csv.reader([line for line in path.read_text().splitlines() if not line.startswith('#')], delimiter='\t'):
+        if len(row) != 4:
+            continue
+        note = upgrade.new_note(upgrade.models.by_name('JFZ Kanji'))
+        note['Front'], note['Back'] = row[:2]
+        note['JFZLearned'] = '1';note.tags = row[2].split()
+        upgrade.add_note(note, upgrade.decks.id(row[3]))
+        kanji_corpus.append((note.id, note['Front'], note['Back'], note.guid))
+refresh(upgrade)
+for nid, front, back, guid in kanji_corpus:
+    note = upgrade.get_note(nid)
+    assert note['Front'] == front and note['Back'] == back and note.guid == guid
+    card = next(c for c in note.cards() if c.ord == 1)
+    heading, details = card.answer().split('<hr id=answer>', 1)
+    assert meaning(back) in heading and front in details and '<b>Meaning:</b>' not in details
+    for label in ["Kun'yomi", "On'yomi", 'Readings', 'Lesson', 'Priority']:
+        assert ('<b>'+label+':</b>' in back) == ('<b>'+label+':</b>' in details)
+    assert not card.question_av_tags() and not card.answer_av_tags()
+# Appending corpus fixtures may unlock more Words cards; snapshot after refresh.
+corpus_schedules = upgrade.db.all(schedule_sql)
+count = upgrade.card_count()
+assert refresh(upgrade).updated == 0
+setup_and_refresh(upgrade)
+assert refresh(upgrade).updated == 0 and upgrade.card_count() == count
+assert upgrade.db.all(schedule_sql) == corpus_schedules
+print(f'PASS: both vocabulary reverse layouts across {len(corpus)} actual notes and kanji reverse across {len(kanji_corpus)} actual notes; complete original ruby/alternatives, English headings, retained answer details, native audio placement, unchanged source/GUIDs/scheduling and repeat Setup/Refresh')
 upgrade.close()
 print('PASS: existing six-deck schema/template upgrade, source preservation, deconstruction in all four answers only, unknown/partial/full/grouped/mixed readings, persistent Relearning, repeat imports/Setup/Refresh, mappings, IDs/scheduling/audio')
 

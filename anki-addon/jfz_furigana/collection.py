@@ -9,7 +9,7 @@ from html import escape
 from anki.collection import OpChanges
 from anki.consts import CARD_TYPE_REV, CARD_TYPE_RELEARNING
 
-from .ruby import hide_furigana, is_kanji, study_back, vocabulary_back
+from .ruby import hide_furigana, is_kanji, reversed_back, study_back, vocabulary_back
 from .words import WORD_CSS, animated_word, constituents, meaning, written_text
 
 VOCAB_MODEL = "JFZ Vocab"
@@ -66,10 +66,16 @@ def prepare_notetype(col, name, source, derived):
                 template["afmt"] = "<div>{{Front}}</div>\n" + answer
     if name == VOCAB_MODEL:
         template = model["tmpls"][0]
-        if field_references("Audio").search(template["qfmt"]):
-            # R on the answer already replays the question's audio through Anki.
-            # Copying it into the answer as well queues the same clip twice.
-            template["afmt"] = field_references("Audio").sub("", template["afmt"])
+        # Undo 2.1.1/2.1.2's audio removal/reference replacement. Restore the
+        # original question block, including its audio position, on the answer.
+        question = template["qfmt"].replace(
+            display_field("{{Front}}", "Front", "StudyFront"), "{{Front}}",
+        )
+        answer = template["afmt"].replace("{{#Audio}}[anki:play:q:0]{{/Audio}}", "")
+        audio = field_references("Audio")
+        if audio.search(question) and not audio.search(answer):
+            answer = answer.replace(audio.sub("", question), question, 1)
+        template["afmt"] = answer
     if not any("{{#" + derived + "}}" in t[modified_side] for t in model["tmpls"]):
         raise ValueError(f"No {source} field reference found in the {name} card template.")
     return model if model != original else None
@@ -80,21 +86,23 @@ DECKS = (VOCAB_DECK, "JFZ Vocab Reversed", KANJI_DECK, "JFZ Kanji Reversed",
 PRIORITIES = {"very-high": "05 Very High", "high": "10 High",
               "medium": "20 Medium", "low": "30 Low"}
 FIELDS = ("JFZLearned", "JFZMeaning")
-VOCAB_FIELDS = ("JFZWordsFront", "JFZWordsReady", "JFZWordsLearned", "JFZWordsBack", "JFZWordsText", "StudyBack")
+VOCAB_FIELDS = ("JFZWordsFront", "JFZWordsReady", "JFZWordsLearned", "JFZWordsBack", "JFZWordsText", "StudyBack", "JFZReverseBack", "JFZWordsReverseBack")
 
 
 def extra_templates(name, audio):
-    answer = "<div>{{Front}}</div><hr id=answer>{{Back}}" + audio
     if name == KANJI_MODEL:
         return [("JFZ Kanji Reversed", "{{#JFZLearned}}{{JFZMeaning}}{{/JFZLearned}}",
-                 "<div>{{Front}}</div><hr id=answer>{{#StudyBack}}{{StudyBack}}{{/StudyBack}}"
-                 "{{^StudyBack}}{{Back}}{{/StudyBack}}")]
+                 "{{FrontSide}}<hr id=answer><div>{{Front}}</div>"
+                 "{{#JFZReverseBack}}<br>{{JFZReverseBack}}{{/JFZReverseBack}}")]
     return [
-        ("JFZ Vocab Reversed", "{{#JFZLearned}}{{JFZMeaning}}{{/JFZLearned}}", answer),
+        ("JFZ Vocab Reversed", "{{#JFZLearned}}{{JFZMeaning}}{{/JFZLearned}}",
+         "{{FrontSide}}<hr id=answer><b>Japanese:</b> " + audio +
+         " {{Front}}{{#JFZReverseBack}}<br>{{JFZReverseBack}}{{/JFZReverseBack}}"),
         ("JFZ Kanji Words", "{{#JFZWordsReady}}{{JFZWordsFront}}{{/JFZWordsReady}}",
-         "{{JFZWordsFront}}<hr id=answer>{{JFZWordsBack}}" + audio),
+         audio + " {{JFZWordsFront}}<hr id=answer>{{JFZWordsBack}}"),
         ("JFZ Kanji Words Reversed", "{{#JFZWordsLearned}}{{JFZMeaning}}{{/JFZWordsLearned}}",
-         "{{JFZWordsText}}<hr id=answer>{{JFZWordsBack}}" + audio),
+         "{{FrontSide}}<hr id=answer><b>Japanese:</b> " + audio +
+         " {{Front}}{{#JFZWordsReverseBack}}<br>{{JFZWordsReverseBack}}{{/JFZWordsReverseBack}}"),
     ]
 
 
@@ -104,7 +112,7 @@ def setup_and_refresh(col):
     for name, source, derived in ((VOCAB_MODEL, "Front", "StudyFront"),
                                   (KANJI_MODEL, "Back", "StudyBack")):
         model = prepare_notetype(col, name, source, derived) or deepcopy(col.models.by_name(name))
-        for field_name in FIELDS + (VOCAB_FIELDS if name == VOCAB_MODEL else ()):
+        for field_name in FIELDS + (VOCAB_FIELDS if name == VOCAB_MODEL else ('JFZReverseBack',)):
             if field_name not in {f["name"] for f in model["flds"]}:
                 col.models.add_field(model, col.models.new_field(field_name))
         audio = "{{Audio}}" if "Audio" in {f["name"] for f in model["flds"]} else ""
@@ -117,6 +125,9 @@ def setup_and_refresh(col):
                 template = col.models.new_template(title)
                 template.update(qfmt=question, afmt=answer)
                 col.models.add_template(model, template)
+        # Refresh the managed answers in place, retaining template/card identities.
+        for template, (_, _, answer) in zip(model['tmpls'][1:], templates):
+            template['afmt'] = answer
         if name == VOCAB_MODEL:
             # Patch Back references in place, retaining existing card/template IDs,
             # styling and custom answer content. Words cards use JFZWordsBack.
@@ -171,7 +182,7 @@ def has_learned(card, reviewed):
 def refresh(col, undo_step=0):
     result = RefreshResult(generated={deck: 0 for deck in DECKS})
     for name, fields in ((VOCAB_MODEL, FIELDS + VOCAB_FIELDS + ('StudyFront',)),
-                         (KANJI_MODEL, FIELDS + ('StudyBack',))):
+                         (KANJI_MODEL, FIELDS + ('StudyBack', 'JFZReverseBack'))):
         model = col.models.by_name(name)
         if not model or not set(fields) <= {f['name'] for f in model['flds']}:
             return result
@@ -199,15 +210,18 @@ def refresh(col, undo_step=0):
         note['JFZMeaning'] = meaning(note['Back'])
         if name == KANJI_MODEL:
             note['StudyBack'] = study_back(note['Back'], learned)
+            note['JFZReverseBack'] = reversed_back(note['StudyBack'])
         else:
             note['StudyFront'] = hide_furigana(note['Front'], learned)
             note['StudyBack'] = vocabulary_back(note['Back'], learned)
+            note['JFZReverseBack'] = reversed_back(note['StudyBack'])
             text = written_text(note['Front'])
             kanji = constituents(text)
             note['JFZWordsText'] = escape(text)
             note['JFZWordsBack'] = vocabulary_back(
                 note['Back'], learned, constituents(written_text(note['Back'])),
             )
+            note['JFZWordsReverseBack'] = reversed_back(note['JFZWordsBack'])
             if note['JFZLearned'] and kanji and kanji <= learned:
                 note['JFZWordsReady'] = '1'
             # Always derive from the source, including subsequent TSV corrections.

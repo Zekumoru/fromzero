@@ -145,3 +145,15 @@ def vocabulary_back(source, learned, outside_learned=None):
         prefix = hide_furigana(prefix, outside_learned)
         suffix = hide_furigana(suffix, outside_learned)
     return prefix + hide_furigana(section, learned) + suffix
+
+
+REVERSE_OMISSIONS = re.compile(
+    r"(?:<br\s*/?>\s*)?<b>\s*(?:Reading|Meaning):\s*</b>.*?"
+    r"(?=(?:<br\s*/?>\s*)?<b>[^<]+:</b>|$)", re.IGNORECASE | re.DOTALL,
+)
+
+
+def reversed_back(display):
+    """Omit duplicate Meaning and singular Reading rows; retain kanji Readings."""
+    details = REVERSE_OMISSIONS.sub("", display)
+    return re.sub(r"^(?:\s*<br\s*/?>)+", "", details, flags=re.IGNORECASE)
