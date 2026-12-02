@@ -16,7 +16,7 @@ Each run replaces the TSVs for lessons containing selected characters and regene
 
 ## Import into Anki
 
-1. Copy the SVG files inside `kanji/assets/` directly into your Anki profile's `collection.media` folder. On macOS it is under `~/Library/Application Support/Anki2/<profile>/collection.media`.
+1. As part of each full lesson handoff, Codex copies the lesson's new or updated SVG files from `kanji/assets/` directly into your Anki profile's `collection.media` folder. On macOS it is under `~/Library/Application Support/Anki2/<profile>/collection.media`.
 2. In **File → Import**, select a lesson TSV from `kanji/` or a combined kanji TSV. Verify **JFZ Kanji**, **Allow HTML in fields**, and **Front → 1**, **Back → 2**, **Tags → 3**, **Deck → 4**. The Deck column routes new cards to **05 Very High**, **10 High**, **20 Medium**, or **30 Low** under **JFZ Kanji**. On re-import, set **Existing notes** to **Update** and **Match scope** to **Note type**.
 3. Existing cards keep their current decks when updated by TSV. When a deck move is needed, provide one pasteable **Browse** query per destination deck, matching only the affected notes by their SVG filenames in `Front`. Select the matching cards and use **Cards → Change Deck** to move them to the stated destination. This preserves their review history and scheduling.
 

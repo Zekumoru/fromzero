@@ -26,6 +26,7 @@ GRAMMAR_KANJI = frozenset(
     "臭透明赤青黒白茶色黄美味結構新古暑寒冷小"
     "話行泳高安面可愛怖哀想丈夫駄目忙残念"
     "書読頃"
+    "父母兄姉"
 )
 COLUMNS = ("Front", "Back", "Tags", "Deck")
 
