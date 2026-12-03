@@ -27,6 +27,7 @@ GRAMMAR_KANJI = frozenset(
     "話行泳高安面可愛怖哀想丈夫駄目忙残念"
     "書読頃"
     "父母兄姉"
+    "広狭多少遠近甘苦酸優痛綺麗便利効"
 )
 COLUMNS = ("Front", "Back", "Tags", "Deck")
 
