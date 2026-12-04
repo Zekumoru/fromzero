@@ -12,6 +12,8 @@ When extracting a lesson, use the signed-in Safari navigation playbook in `jfz-p
 
 Include words that are useful for understanding or producing beginner Japanese. A word may still be included when it is less common if the lesson explicitly teaches it, but assign an appropriate lower priority.
 
+Use the dictionary form for standalone verb and adjective cards. For verbs and い-adjectives, use the plain affirmative non-past form (`かく`, `あたらしい`). For な-adjectives, use the bare form (`べんり`). Keep other conjugations in grammar notes or card examples. Preserve the form of explicitly taught phrases and grammar patterns.
+
 Consider useful vocabulary written in hiragana or katakana, including familiar loanwords taught as vocabulary and words found in subsections under Hiragana or Katakana. Knowing the scripts or recognizing an English loanword does not establish knowledge of the Japanese vocabulary. A kana parent heading or a practice-page title is not grounds to exclude actual vocabulary; distinguish words from isolated character drills.
 
 When JFZ supplies an English translation for a word, phrase, or example, preserve that wording in the exported Meaning and corresponding kanji vocabulary examples. Do not replace, paraphrase, or expand it with your own translation or additional senses. If no translation is supplied, identify that gap before supplying your own meaning. This rule applies to JFZ vocabulary translations; the kanji character Meaning continues to use KANJIDIC2 as specified above.
