@@ -27,7 +27,7 @@
 パンダ	<b>Reading:</b> パンダ<br><b>Meaning:</b> panda<br><b>Lesson:</b> JFZ1-3<br><b>Priority:</b> medium	パンダ	jfz::course1 jfz::lesson-3 priority::medium type::animal type::loanword	JFZ Vocab::20 Medium
 ねずみ	<b>Reading:</b> ねずみ<br><b>Meaning:</b> mouse; rat<br><b>Lesson:</b> JFZ1-3<br><b>Priority:</b> medium	ねずみ	jfz::course1 jfz::lesson-3 priority::medium type::animal	JFZ Vocab::20 Medium
 ライオン	<b>Reading:</b> ライオン<br><b>Meaning:</b> lion<br><b>Lesson:</b> JFZ1-3<br><b>Priority:</b> medium	ライオン	jfz::course1 jfz::lesson-3 priority::medium type::animal type::loanword	JFZ Vocab::20 Medium
-きりん	<b>Reading:</b> きりん<br><b>Meaning:</b> giraffe<br><b>Lesson:</b> JFZ1-3<br><b>Priority:</b> medium	きりん	jfz::course1 jfz::lesson-3 priority::medium type::animal	JFZ Vocab::20 Medium
+きりん	<b>Reading:</b> きりん<br><b>Meaning:</b> giraffe<br><b>Lesson:</b> JFZ1-3<br><b>Priority:</b> high	きりん	jfz::course1 jfz::lesson-3 priority::high type::animal	JFZ Vocab::10 High
 <ruby>牛<rt>うし</rt></ruby>	<b>Reading:</b> うし<br><b>Meaning:</b> cow; cattle<br><b>Lesson:</b> JFZ1-3<br><b>Priority:</b> medium	牛	jfz::course1 jfz::lesson-3 priority::medium type::animal	JFZ Vocab::20 Medium
 <ruby>猿<rt>さる</rt></ruby>	<b>Reading:</b> さる<br><b>Meaning:</b> monkey<br><b>Lesson:</b> JFZ1-3<br><b>Priority:</b> medium	猿	jfz::course1 jfz::lesson-3 priority::medium type::animal	JFZ Vocab::20 Medium
 <ruby>羊<rt>ひつじ</rt></ruby>	<b>Reading:</b> ひつじ<br><b>Meaning:</b> sheep<br><b>Lesson:</b> JFZ1-3<br><b>Priority:</b> medium	羊	jfz::course1 jfz::lesson-3 priority::medium type::animal	JFZ Vocab::20 Medium

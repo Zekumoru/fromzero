@@ -47,7 +47,7 @@ When adding kanji that the current JFZ display shows only in kana, preserve the 
 
 ## Priority system
 
-Include the entries taught in a `Vocabulary Groups` section and assign them `high` priority, including familiar loanwords. Apply the usual duplicate rule so a word with the same meaning keeps one card.
+Include all entries taught in `New Words` and `Vocabulary Groups` and assign them `high` priority, including familiar loanwords. If a note with the same word and meaning already exists, keep its Front and raise its priority to `high` if needed.
 
 Every vocabulary note must have exactly one priority:
 
