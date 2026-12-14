@@ -16,7 +16,7 @@ Use the dictionary form for standalone verb and adjective cards. For verbs and �
 
 Consider useful vocabulary written in hiragana or katakana, including familiar loanwords taught as vocabulary and words found in subsections under Hiragana or Katakana. Knowing the scripts or recognizing an English loanword does not establish knowledge of the Japanese vocabulary. A kana parent heading or a practice-page title is not grounds to exclude actual vocabulary; distinguish words from isolated character drills.
 
-When JFZ supplies an English translation for a word, phrase, or example, preserve that wording in the exported Meaning and corresponding kanji vocabulary examples. Do not replace, paraphrase, or expand it with your own translation or additional senses. If no translation is supplied, identify that gap before supplying your own meaning. This rule applies to JFZ vocabulary translations; the kanji character Meaning continues to use KANJIDIC2 as specified above.
+When JFZ supplies an English translation for a word, phrase, or example, preserve that wording in the exported Meaning and corresponding kanji vocabulary examples. Do not replace, paraphrase, or expand it with your own translation or additional senses. If no translation is supplied, identify that gap before supplying your own meaning. On individual kanji cards, this translation accompanies the Japanese example. Follow `jfz-kanji` for contextual glosses and Dictionary ordering.
 
 Before reporting a lesson complete, reconcile every word in the eligible sections' vocabulary tables against the export. In working notes, account for each item as included, already present in a specific lesson TSV, or deliberately excluded with a reason under the selection rules. Verify duplicates against the existing files. Report excluded words and any inaccessible eligible sections. Successful TSV formatting or import checks alone do not establish vocabulary coverage.
 
@@ -173,7 +173,7 @@ Generate a compact deconstruction as part of vocabulary processing for new entri
 <b>Deconstruction:</b> <ruby>喫<rt>きつ</rt></ruby> (consume) + <ruby>煙<rt>えん</rt></ruby> (smoke)<br>→ Inhaling smoke
 ```
 
-  In the full Back, prepend the existing `<br>` separator and preserve every other section. This is supplementary explanation, not a replacement translation. It must appear only on answers of all four vocabulary-derived card types, with furigana progressively hidden using learned constituent kanji. The source remains fully annotated; see `jfz-anki` for the display contract and maintenance requirements. The individual-kanji note types do not receive a compound deconstruction; their example-selection and formatting rules are unchanged.
+  In the full Back, prepend the existing `<br>` separator and preserve every other section. This is supplementary explanation, not a replacement translation. It must appear only on answers of all four vocabulary-derived card types, with furigana progressively hidden using learned constituent kanji. The source remains fully annotated; see `jfz-anki` for the display contract and maintenance requirements. During lesson processing, use these contextual character glosses to inform the individual kanji Meaning entries under `jfz-kanji`. For words without Deconstruction, use the standalone sense or the character’s role in the word. Keep the complete Deconstruction on vocabulary-derived answers only.
 
 ### Deconstruction maintenance
 

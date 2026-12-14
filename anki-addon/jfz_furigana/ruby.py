@@ -106,6 +106,34 @@ def hide_furigana(source, learned):
     return "".join(parts)
 
 
+KANJI_CSS = """
+/* JFZ contextual meanings */
+details.jfz-context > summary {
+    display: block;
+    list-style: none;
+    cursor: pointer;
+    padding: .12em 0;
+}
+details.jfz-context > summary::-webkit-details-marker { display: none; }
+details.jfz-context:not([open]) .jfz-full,
+details.jfz-context[open] .jfz-progressive { display: none; }
+"""
+
+
+def context_line(original, learned):
+    display = hide_furigana(original, learned)
+    if display == original:
+        return f'<div class="jfz-context">{original}</div>'
+    # Both variants live in the tappable summary. Opening one row swaps its
+    # text in place without expanding a second copy beneath it.
+    return (
+        '<details class="jfz-context"><summary>'
+        f'<span class="jfz-progressive">{display}</span>'
+        f'<span class="jfz-full">{original}</span>'
+        '</summary></details>'
+    )
+
+
 READINGS_LABEL = re.compile(r"<b>\s*Readings:\s*</b>", re.IGNORECASE)
 NEXT_LABEL = re.compile(
     r"(?:\s*<br\s*/?>)*\s*<b>\s*(?:Lesson|Priority|Meaning|Kun'yomi|On'yomi):\s*</b>",

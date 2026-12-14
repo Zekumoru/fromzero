@@ -4,13 +4,15 @@ description: >-
   Generate or update JFZ individual-kanji cards, examples, readings, priorities, KanjiVG SVGs and kanji TSVs from vocabulary and grammar data. Use for lesson runs and targeted kanji maintenance.
 ---
 
-## Kanji card readings
+## Progressive contextual meanings
 
-For every vocabulary word selected from a JFZ lesson, check each kanji against the existing cards in `kanji/`. After saving the vocabulary TSV, use `scripts/generate_kanji.py` to create any missing card in its first recorded JFZ lesson. For an existing card, check whether the word supplies a reading that the card does not cover. Add one example for that reading to the existing card, keeping its Front and SVG filename stable.
+During each lesson, review every kanji in every selected vocabulary Front, including earlier notes reused or updated. Check the actual word, reading, English Meaning and any Deconstruction against the current selections in `kanji/context/meanings.tsv`. This is a lesson-based editorial decision made during processing, independent of Anki progress. The generator validates and renders the selections. The add-on only controls how they appear.
 
-Keep the first example for each distinct reading explicitly attached to the target kanji in the vocabulary furigana. Add another example only when it covers a new reading. If the source lists alternate readings in one ruby annotation, leave out alternatives already covered on that card.
-
-If the target kanji appears only in compound ruby, keep one example with the original whole-word furigana and meaning. Do not infer a character's reading from an unsplit compound annotation.
+- Keep **one to five** entries per character, in display order. Start with the introducing word when useful. Add examples that teach a distinct contextual sense, pronunciation or useful application. Avoid near-duplicates and filler. At five, replace the least informative entry only if a candidate offers substantially more learning value. Keep the existing selection on a close call. Never exceed five for reading coverage. Other words remain available through Kanji Words.
+- Each row is `Kanji`, `Word` (written Front without markup or ruby readings), `Reading` (exact vocabulary Reading), `Gloss` (short English meaning of this character here, in dictionary case, retaining capitals for proper nouns and I), and `Note` (`-`, `lexicalized`, `phonetic` or `conventional spelling`). Use the spelling and reading together to distinguish words like 何人. Keep entries for a character together. This file is editorial data, never an Anki import.
+- Use the relevant character gloss in the vocabulary Deconstruction. Where absent, use the standalone sense or identify the character's role in context. Review each choice. Never assign the whole expression's meaning to an unrelated component. Mark opaque expressions `lexicalized`, e.g. 夫 in 大丈夫 gets “Man” alongside the word translation “okay”. Flag phonetic or conventional spellings where needed. Report uncertainties instead of inventing explanations.
+- Use one logical line per example, plain, unbolded character gloss with an initial capital — fully annotated vocabulary Front (exact English Meaning), followed by an italic parenthesized note when applicable. Retain all original ruby and alternate readings. Never infer separate readings from a shared ruby annotation.
+- Save vocabulary and selections before running `scripts/generate_kanji.py`. Keep each character in its first recorded lesson with its original Front and SVG filename. Reconcile all affected cards, including earlier lessons, against the saved choices. Verify the one-to-five limit, complete ruby, dictionary information, priority and stable identifiers. Include all changed earlier cards in the combined kanji import.
 
 When using `--kanji`, include the existing cards from every lesson TSV the run will rewrite, alongside the kanji being created or updated. The generator replaces affected lesson TSVs.
 
@@ -20,7 +22,7 @@ Use transparent SVG backgrounds. Animate each stroke's white center and black ou
 
 Use the `JFZ Kanji` note type with `Front` and `Back` fields. The kanji TSV uses `#notetype:JFZ Kanji` and four columns in order: `Front`, `Back`, `Tags`, `Deck`.
 
-Order the kanji Back content as Meaning, Kun'yomi, On'yomi, Readings, Lesson, and Priority. Use KANJIDIC2 for the English character gloss, allowing explicit meaning overrides in the generator. Build Readings from JFZ vocabulary examples and their English meanings, using the example selection rules above.
+Order the kanji Back sections as Meaning, Dictionary, Kun'yomi, On'yomi, Lesson and Priority. Start Dictionary with the contextual glosses in Meaning order, counting comma-separated senses separately. Keep each sense once, then append all remaining KANJIDIC2 senses in their original order, honoring generator overrides. For 構 this gives `structure, posture, stance, appearance, build, set up`. Keep both the example glosses and Dictionary contents unbolded. Only section headings use bold. Verify the complete reordered Dictionary alone supplies the reverse prompt. Never add a separate Readings list. See `jfz-anki` for answer layout and per-line furigana.
 
 Use KANJIDIC2 for Kun'yomi and On'yomi. Show only the kana supplied by the single kanji. Remove the dictionary dot and any okurigana after it, strip prefix and suffix hyphens, and deduplicate the resulting kana. For 一, display `ひと-, ひと.つ` once as `ひと`.
 

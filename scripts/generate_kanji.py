@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 KANJIVG_REV = "610091ce618cf757ed1357a8954cd65283e015d6"
 KANJIVG_URL = f"https://raw.githubusercontent.com/KanjiVG/kanjivg/{KANJIVG_REV}/kanji"
 KANJIDIC_URL = "https://www.edrdg.org/pub/Nihongo/kanjidic2.xml.gz"
-MEANING_OVERRIDES = {"屋": "house, building, store"}
+MEANING_OVERRIDES = {"屋": ("house", "building", "store")}
 SVG_NS = "http://www.w3.org/2000/svg"
 PRIORITIES = ("high", "medium", "low")
 GRAMMAR_KANJI = frozenset(
@@ -48,6 +48,7 @@ def lesson_order(path):
 
 def read_vocabulary(directory):
     cards = {}
+    vocabulary = {}
     for path in sorted(directory.glob("jfz*-lesson-*.tsv"), key=lesson_order):
         with path.open(encoding="utf-8", newline="") as source:
             rows = csv.reader((line for line in source if not line.startswith("#")), delimiter="\t")
@@ -59,15 +60,20 @@ def read_vocabulary(directory):
                     continue
                 fields = dict(re.findall(r"<b>([^<]+):</b> (.*?)(?=<br>|$)", back))
                 priority = PRIORITIES.index(fields["Priority"])
+                key = word, fields["Reading"]
+                if key in vocabulary:
+                    raise ValueError(f"Ambiguous vocabulary entry: {key}")
+                vocabulary[key] = front, fields["Meaning"]
                 for char in kanji:
                     card = cards.setdefault(char, {
                         "file": path.name,
                         "lesson": fields["Lesson"].split()[0].rstrip(";"),
                         "priority": priority,
-                        "examples": {},
+                        "examples": [],
+                        "glosses": [],
                     })
                     card["priority"] = min(card["priority"], priority)
-                    card["examples"][front, fields["Meaning"]] = None
+    load_contexts(ROOT / "kanji/context/meanings.tsv", cards, vocabulary)
     return cards
 
 
@@ -94,10 +100,10 @@ def load_kanji_dictionary(characters):
             meaning.text for meaning in entry.findall("reading_meaning/rmgroup/meaning")
             if meaning.text and meaning.get("m_lang", "en") == "en"
         ]
-        meaning = MEANING_OVERRIDES.get(char) or ", ".join(dict.fromkeys(glosses))
-        if meaning:
+        glosses = MEANING_OVERRIDES.get(char, glosses)
+        if glosses:
             entries[char] = {
-                "meaning": meaning,
+                "glosses": glosses,
                 "kunyomi": dictionary_readings(entry, "ja_kun"),
                 "onyomi": dictionary_readings(entry, "ja_on"),
             }
@@ -108,31 +114,31 @@ def load_kanji_dictionary(characters):
     return entries
 
 
-def reading_examples(char, entries):
-    ruby = re.compile(rf"<ruby>{re.escape(char)}<rt>([^<]+)</rt></ruby>")
-    covered = set()
-    examples = []
-    for word, meaning in entries:
-        readings = {reading for annotation in ruby.findall(word) for reading in annotation.split("／")}
-        new_readings = readings - covered
-        if not new_readings:
-            continue
-
-        def omit_covered_alternatives(match):
-            alternatives = match[1].split("／")
-            remaining = [reading for reading in alternatives if reading in new_readings]
-            if remaining and len(remaining) < len(alternatives):
-                return f"<ruby>{char}<rt>{'／'.join(remaining)}</rt></ruby>"
-            return match[0]
-
-        examples.append(f"{ruby.sub(omit_covered_alternatives, word)} ({meaning})")
-        covered.update(new_readings)
-
-    if not examples:
-        # A compound's furigana gives the word's reading, not each character's.
-        word, meaning = next(iter(entries))
-        examples.append(f"{word} ({meaning})")
-    return "<br>".join(examples)
+def load_contexts(path, cards, vocabulary):
+    """Keep editorial choices stable while sourcing ruby and translations from vocabulary."""
+    seen = set()
+    with path.open(encoding="utf-8", newline="") as source:
+        rows = csv.reader(source, delimiter="\t")
+        if next(rows, []) != ["Kanji", "Word", "Reading", "Gloss", "Note"]:
+            raise ValueError(f"Invalid context header in {path}")
+        for line, (char, word, reading, gloss, note) in enumerate(rows, 2):
+            key = word, reading
+            if char not in cards or char not in word or key not in vocabulary:
+                raise ValueError(f"{path}:{line}: unknown example for {char}: {key}")
+            examples = cards[char]["examples"]
+            if (char, key) in seen or len(examples) >= 5:
+                raise ValueError(f"{path}:{line}: duplicate or excess example for {char}")
+            if not gloss.strip() or note not in ("-", "lexicalized", "phonetic", "conventional spelling"):
+                raise ValueError(f"{path}:{line}: invalid gloss or note for {char}")
+            seen.add((char, key))
+            front, translation = vocabulary[key]
+            qualifier = "" if note == "-" else f" <i>({note})</i>"
+            cards[char]["glosses"].extend(gloss.split(", "))
+            label = gloss[0].upper() + gloss[1:]
+            examples.append(f"{escape(label)} — {front} ({translation}){qualifier}")
+    missing = "".join(char for char, card in cards.items() if not card["examples"])
+    if missing:
+        raise ValueError(f"Select contextual meanings in {path} for {missing}")
 
 
 def animated_svg(char):
@@ -204,18 +210,20 @@ def write_cards(output, cards, assets, dictionary):
         else:
             priority = PRIORITIES[card["priority"]]
             subdeck = f"{(card['priority'] + 1) * 10} {priority.title()}"
-        examples = reading_examples(char, card["examples"])
+        examples = "<br>".join(card["examples"])
         entry = dictionary[char]
+        # Keep dictionary entries intact, including commas inside a definition.
+        meanings = ", ".join(dict.fromkeys([*card["glosses"], *entry["glosses"]]))
         # A fresh URL restarts playback while the saved media reference stays stable.
         front = (
             f'<img src="{filename}" width="200" style="cursor: pointer" '
             """onclick="this.src = this.src.split('?')[0] + '?replay=' + Date.now()">"""
         )
         back = (
-            f"<b>Meaning:</b> {escape(entry['meaning'], quote=False)}"
+            f"<b>Meaning:</b><br>{examples}"
+            f"<br><b>Dictionary:</b> {escape(meanings, quote=False)}"
             f"<br><b>Kun'yomi:</b> {escape(entry['kunyomi'] or '—', quote=False)}"
             f"<br><b>On'yomi:</b> {escape(entry['onyomi'] or '—', quote=False)}"
-            f"<br><b>Readings:</b><br>{examples}"
             f"<br><b>Lesson:</b> {lesson}<br><b>Priority:</b> {priority}"
         )
         priority_tag = priority.replace(" ", "-")

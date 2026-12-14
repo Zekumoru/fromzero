@@ -62,6 +62,12 @@ r=refresh(c);assert r.generated['JFZ Kanji Words']==0
 state(compound,0,2);r=refresh(c);assert r.generated['JFZ Kanji Words']==1
 assert '<rt>' not in c.get_note(compound)['StudyFront']
 state(food,2,2);r=refresh(c);assert r.generated['JFZ Kanji Words Reversed']==1
+# Mixed kanji and kana are individually replayable above the typeset answer.
+reverse_food = next(card for card in c.get_note(food).cards() if card.ord == 3)
+animation = c.get_note(food)['JFZWordsFront']
+assert 'jfz-kanji-098df.svg' in animation and 'jfz-kana-03079.svg' in animation
+assert animation.count('onclick=') == 3
+assert animation in reverse_food.answer() and animation not in reverse_food.question()
 state(food,0,3);state(kanji['食'],0,3);state(food,2,3)
 r=refresh(c);assert not any(r.generated.values());assert '<rt>' not in c.get_note(food)['StudyFront']
 assert len(c.get_note(food).cards())==4
@@ -193,7 +199,9 @@ for front, section in zip(fronts, [split, group, mixed, None]):
 kanji_notes = {}
 for char in '喫煙昨日乗換':
     note = upgrade.new_note(upgrade.models.by_name('JFZ Kanji'))
-    note['Front'] = f'<img src="jfz-kanji-{ord(char):05x}.svg">'
+    # Anki matches image Fronts by filename. Distinguish these synthetic
+    # notes from the real TSV rows imported later in this collection.
+    note['Front'] = f'fixture <img src="jfz-kanji-{ord(char):05x}.svg">'
     note['Back'] = '<b>Meaning:</b> original kanji<br><b>Readings:</b> original example'
     note.tags = ['priority::high']
     upgrade.add_note(note, upgrade.decks.id('JFZ Kanji::10 High'))
@@ -416,7 +424,14 @@ for nid, original, guid in corpus:
         question, answer = card.question(), card.answer()
         heading, details = answer.split('<hr id=answer>', 1)
         assert meaning(note['Back']) in question and meaning(note['Back']) in heading
-        assert details.startswith('<b>Japanese:</b> [anki:play:a:0] ' + note['Front'])
+        assert 'class="jfz-word"' not in question + heading
+        japanese_row = '<b>Japanese:</b> [anki:play:a:0] ' + note['Front']
+        if card.ord == 3:
+            animation = note['JFZWordsFront']
+            assert animation and details.count(animation) == 1
+            assert details.startswith('<div>' + animation + '</div>' + japanese_row)
+        else:
+            assert 'class="jfz-word"' not in details and details.startswith(japanese_row)
         assert '<b>Reading:</b>' not in details and '<b>Meaning:</b>' not in details
         for label in ['Deconstruction','Usage','Lesson','Priority']:
             assert ('<b>'+label+':</b>' in details) == ('<b>'+label+':</b>' in note['Back'])
@@ -426,26 +441,82 @@ for nid, original, guid in corpus:
         japanese = icons.index('<b>Japanese:</b>')
         assert icons.index('replay-button', japanese) < icons.index(note['Front'], japanese)
 assert len(corpus) > 0
+# Migrate existing notes in place with Anki's actual TSV importer. All kanji
+# are learned in this fixture so both directions and every toggle are present.
+from jfz_furigana.collection import kanji_character, kanji_displays
+sys.path.insert(0, str(ROOT/'scripts'))
+from generate_kanji import read_vocabulary
+expected_kanji = read_vocabulary(ROOT/'vocabs')
 kanji_corpus = []
-for path in sorted((ROOT/'kanji').glob('*.tsv')):
-    for row in csv.reader([line for line in path.read_text().splitlines() if not line.startswith('#')], delimiter='\t'):
-        if len(row) != 4:
-            continue
-        note = upgrade.new_note(upgrade.models.by_name('JFZ Kanji'))
-        note['Front'], note['Back'] = row[:2]
-        note['JFZLearned'] = '1';note.tags = row[2].split()
-        upgrade.add_note(note, upgrade.decks.id(row[3]))
-        kanji_corpus.append((note.id, note['Front'], note['Back'], note.guid))
+import_path = tmp/'kanji-context.tsv'
+with import_path.open('w') as stream:
+    for path in sorted((ROOT/'kanji').glob('jfz*-lesson-*.tsv')):
+        lines = path.read_text().splitlines(keepends=True)
+        if not kanji_corpus:
+            stream.writelines(lines[:6])
+        stream.writelines(lines[6:])
+        for front, back, tags, deck in csv.reader(lines[6:], delimiter='\t'):
+            char = kanji_character(front)
+            expected = expected_kanji.pop(char)
+            assert expected['file'] == path.name
+            assert back.split('<br><b>Dictionary:')[0].split('<br>')[1:] == expected['examples']
+            dictionary = back.split('<b>Dictionary:</b> ')[1].split('<br>')[0]
+            senses = list(dict.fromkeys(expected['glosses']))
+            assert dictionary.split(', ')[:len(senses)] == senses
+            assert '<' not in dictionary
+            assert all('<strong>' not in line and '<b>' not in line for line in expected['examples'])
+            note = upgrade.new_note(upgrade.models.by_name('JFZ Kanji'))
+            note['Front'] = front
+            note['Back'] = f'<b>Meaning:</b> {dictionary}<br><b>Readings:</b> legacy'
+            note['JFZLearned'] = '1'
+            note.tags = tags.split()
+            upgrade.add_note(note, upgrade.decks.id(deck))
+            kanji_corpus.append((note.id, front, back, note.guid, dictionary))
+assert not expected_kanji
 refresh(upgrade)
-for nid, front, back, guid in kanji_corpus:
+assert all(upgrade.get_note(nid)['JFZMeaning'] == gloss for nid, _, _, _, gloss in kanji_corpus)
+metadata = upgrade.get_csv_metadata(str(import_path), None)
+assert list(metadata.global_notetype.field_columns) == [1,2,0,0,0,0]
+assert (metadata.tags_column, metadata.deck_column) == (3, 4)
+request = ImportCsvRequest(path=str(import_path), metadata=metadata)
+schedule_sql = schedule_sql.replace('select id,', 'select id,did,odid,')
+corpus_schedules = upgrade.db.all(schedule_sql)
+for _ in range(2):
+    upgrade.import_csv(request)
+    refresh(upgrade)
+    assert upgrade.db.all(schedule_sql) == corpus_schedules
+for nid, front, back, guid, dictionary in kanji_corpus:
     note = upgrade.get_note(nid)
     assert note['Front'] == front and note['Back'] == back and note.guid == guid
-    card = next(c for c in note.cards() if c.ord == 1)
-    heading, details = card.answer().split('<hr id=answer>', 1)
-    assert meaning(back) in heading and front in details and '<b>Meaning:</b>' not in details
-    for label in ["Kun'yomi", "On'yomi", 'Readings', 'Lesson', 'Priority']:
-        assert ('<b>'+label+':</b>' in back) == ('<b>'+label+':</b>' in details)
-    assert not card.question_av_tags() and not card.answer_av_tags()
+    assert note['JFZLearned'] == '1' and note['JFZMeaning'] == dictionary
+    regular, reverse = sorted(note.cards(), key=lambda c: c.ord)
+    heading, details = reverse.answer().split('<hr id=answer>', 1)
+    assert dictionary in heading and dictionary in reverse.question()
+    assert '<ruby>' not in heading and '<strong>' not in heading and front not in heading
+    assert '<b>Dictionary:</b>' not in details
+    assert '<b>Dictionary:</b> ' + dictionary in regular.answer()
+    lines = back.split('<br><b>Dictionary:')[0].split('<br>')[1:]
+    assert 1 <= len(lines) <= 5
+    for answer in (regular.answer(), details):
+        assert front in answer and '<b>Meaning:</b>' in answer
+        assert 'Original readings' not in answer and '<b>Readings:</b>' not in answer
+        assert answer.count('<details class="jfz-context">') == len(lines)
+        assert all('<span class="jfz-full">' + line + '</span>' in answer for line in lines)
+        assert back[back.index("<b>Kun'yomi:"):] in answer
+    assert not reverse.question_av_tags() and not reverse.answer_av_tags()
+
+# Split ruby hides only the learned character. Shared ruby stays visible.
+sample = ('<b>Meaning:</b><br><ruby>大<rt>おお</rt></ruby>きい'
+          '<br><ruby>大<rt>だい</rt></ruby><ruby>学<rt>がく</rt></ruby>'
+          '<br><ruby>大根<rt>だいこん</rt></ruby><br><b>Dictionary:</b> large, big<br>tail')
+assert '<details' not in kanji_displays(sample, set())[1]
+prompt, forward, reverse = kanji_displays(sample, {'大'})
+assert prompt == 'large, big'
+for answer in (forward, reverse):
+    assert answer.count('<details') == 2
+    assert '<span class="jfz-progressive">大<ruby>学<rt>がく</rt></ruby></span>' in answer
+    assert '<ruby>大根<rt>だいこん</rt></ruby>' in answer
+print(f'PASS: repeated context import, stable prompts, IDs, decks and schedules for {len(kanji_corpus)} kanji')
 # Appending corpus fixtures may unlock more Words cards; snapshot after refresh.
 corpus_schedules = upgrade.db.all(schedule_sql)
 count = upgrade.card_count()

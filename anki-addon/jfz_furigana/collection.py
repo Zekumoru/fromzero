@@ -9,7 +9,9 @@ from html import escape
 from anki.collection import OpChanges
 from anki.consts import CARD_TYPE_REV, CARD_TYPE_RELEARNING
 
-from .ruby import hide_furigana, is_kanji, reversed_back, study_back, vocabulary_back
+from .ruby import (
+    KANJI_CSS, context_line, hide_furigana, is_kanji, reversed_back, study_back, vocabulary_back,
+)
 from .words import WORD_CSS, animated_word, constituents, meaning, written_text
 
 VOCAB_MODEL = "JFZ Vocab"
@@ -101,7 +103,8 @@ def extra_templates(name, audio):
         ("JFZ Kanji Words", "{{#JFZWordsReady}}{{JFZWordsFront}}{{/JFZWordsReady}}",
          audio + " {{JFZWordsFront}}<hr id=answer>{{JFZWordsBack}}"),
         ("JFZ Kanji Words Reversed", "{{#JFZWordsLearned}}{{JFZMeaning}}{{/JFZWordsLearned}}",
-         "{{FrontSide}}<hr id=answer><b>Japanese:</b> " + audio +
+         "{{FrontSide}}<hr id=answer><div>{{JFZWordsFront}}</div>"
+         "<b>Japanese:</b> " + audio +
          " {{Front}}{{#JFZWordsReverseBack}}<br>{{JFZWordsReverseBack}}{{/JFZWordsReverseBack}}"),
     ]
 
@@ -136,6 +139,8 @@ def setup_and_refresh(col):
                     template['afmt'] = display_field(template['afmt'], 'Back', 'StudyBack')
             if '/* JFZ animated words:' not in model['css']:
                 model['css'] += WORD_CSS
+        elif '/* JFZ contextual meanings */' not in model['css']:
+            model['css'] += KANJI_CSS
         prepared.append(model)
     for old, new in (("Japanese From Zero", VOCAB_DECK), ("Japanese From Zero Kanji", KANJI_DECK)):
         if col.decks.id(old, create=False) and col.decks.id(new, create=False):
@@ -174,6 +179,21 @@ def kanji_character(front):
     return None
 
 
+def kanji_displays(source, learned):
+    """Return the English prompt and both answers from the same source Back."""
+    sections = re.split(r"<br\s*/?>\s*<b>Dictionary:</b>\s*", source, maxsplit=1, flags=re.I)
+    if len(sections) == 1:
+        # Previously imported cards may be reviewed before the new TSV arrives.
+        display = study_back(source, learned)
+        return meaning(source), display, reversed_back(display)
+    contexts, reference = sections
+    dictionary, readings = re.split(r"<br\s*/?>", reference, maxsplit=1, flags=re.I)
+    heading, *lines = re.split(r"<br\s*/?>", contexts, flags=re.I)
+    rows = "".join(context_line(line, learned) for line in lines)
+    shared = heading + rows
+    return dictionary, shared + "<b>Dictionary:</b> " + reference, shared + readings
+
+
 def has_learned(card, reviewed):
     return card is not None and (card.type in (CARD_TYPE_REV, CARD_TYPE_RELEARNING)
                                  or card.id in reviewed)
@@ -207,11 +227,12 @@ def refresh(col, undo_step=0):
                and (char := kanji_character(note['Front']))}
     media_names = {p.name for p in Path(col.media.dir()).glob('*.svg')}
     for name, note in notes:
-        note['JFZMeaning'] = meaning(note['Back'])
         if name == KANJI_MODEL:
-            note['StudyBack'] = study_back(note['Back'], learned)
-            note['JFZReverseBack'] = reversed_back(note['StudyBack'])
+            note['JFZMeaning'], note['StudyBack'], note['JFZReverseBack'] = kanji_displays(
+                note['Back'], learned,
+            )
         else:
+            note['JFZMeaning'] = meaning(note['Back'])
             note['StudyFront'] = hide_furigana(note['Front'], learned)
             note['StudyBack'] = vocabulary_back(note['Back'], learned)
             note['JFZReverseBack'] = reversed_back(note['StudyBack'])
