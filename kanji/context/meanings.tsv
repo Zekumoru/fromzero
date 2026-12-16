@@ -1,7 +1,7 @@
 Kanji	Word	Reading	Gloss	Note
 何	何	なん	what	-
 何	何	なに	what	-
-何	何色	なにいろ	what	-
+何	何故	なぜ	what	conventional spelling
 何	何人	なんにん	how many	-
 何	何時	なんじ	what	-
 私	私	わたし	I, me	-
@@ -115,6 +115,7 @@ Kanji	Word	Reading	Gloss	Note
 枕	枕	まくら	pillow	-
 布	布団	ふとん	cloth	phonetic
 布	毛布	もうふ	cloth	-
+布	財布	さいふ	cloth	-
 団	布団	ふとん	group	phonetic
 毛	毛布	もうふ	wool	-
 毛	眉毛	まゆげ	hair	-
@@ -139,6 +140,7 @@ Kanji	Word	Reading	Gloss	Note
 度	制限速度	せいげんそくど	degree	-
 言	もう一度言ってください	もういちどいってください	say	-
 野	野菜	やさい	field	-
+野	野球	やきゅう	field	-
 菜	野菜	やさい	greens	-
 果	果物	くだもの	fruit	-
 物	果物	くだもの	thing	-
@@ -161,6 +163,7 @@ Kanji	Word	Reading	Gloss	Note
 語	外来語	がいらいご	word	-
 話	電話	でんわ	talk	-
 話	話せる	はなせる	can speak	-
+話	話す	はなす	speak	-
 英	英語で～です	えいごで～です	English	-
 少	少し	すこし	a little	-
 少	少々、お待ちください	しょうしょう、おまちください	a little	-
@@ -168,7 +171,9 @@ Kanji	Word	Reading	Gloss	Note
 全	全然	ぜんぜん	entire	-
 然	全然	ぜんぜん	state suffix	-
 勉	日本語を勉強しています	にほんごをべんきょうしています	effort	lexicalized
+勉	勉強する	べんきょうする	effort	lexicalized
 強	日本語を勉強しています	にほんごをべんきょうしています	strong	lexicalized
+強	勉強する	べんきょうする	strong	lexicalized
 母	お母さん	おかあさん	mother	-
 母	伯母さん／叔母さん	おばさん	mother	lexicalized
 父	お父さん	おとうさん	father	-
@@ -281,6 +286,7 @@ Kanji	Word	Reading	Gloss	Note
 事	仕事	しごと	task	-
 事	交通事故	こうつうじこ	event	-
 事	火事	かじ	incident	-
+事	食事	しょくじ	activity	-
 魚	魚	さかな	fish	-
 魚	金魚	きんぎょ	fish	-
 美	美味しい	おいしい	beautiful	lexicalized
@@ -292,6 +298,7 @@ Kanji	Word	Reading	Gloss	Note
 飲	飲み物	のみもの	drinking	-
 飲	飲む	のむ	drink	-
 結	結構です	けっこうです	tie	lexicalized
+結	結婚	けっこん	tie	-
 構	結構です	けっこうです	structure	lexicalized
 古	古い	ふるい	old	-
 暑	暑い	あつい	hot	-
@@ -427,6 +434,7 @@ Kanji	Word	Reading	Gloss	Note
 釣	お釣り	おつり	change	-
 食	食べ物	たべもの	eat	-
 食	食べる	たべる	eat	-
+食	食事	しょくじ	eat	-
 菓	お菓子	おかし	sweets	-
 子	お菓子	おかし	noun suffix	-
 子	電子レンジ	でんしレンジ	particle	-
@@ -663,6 +671,7 @@ Kanji	Word	Reading	Gloss	Note
 売	切符売り場	きっぷうりば	sell	-
 残	残念	ざんねん	remain	lexicalized
 信	信号	しんごう	message	-
+信	信じられない。	しんじられない。	believe	-
 号	信号	しんごう	signal	-
 制	制限速度	せいげんそくど	control	-
 限	制限速度	せいげんそくど	limit	-
@@ -672,6 +681,7 @@ Kanji	Word	Reading	Gloss	Note
 通	交通事故	こうつうじこ	pass	-
 通	通路席	つうろせき	pass	-
 故	交通事故	こうつうじこ	mishap	-
+故	何故	なぜ	reason	conventional spelling
 歩	歩道	ほどう	walk	-
 道	歩道	ほどう	path	-
 道	片道	かたみち	path	-
@@ -819,3 +829,14 @@ Kanji	Word	Reading	Gloss	Note
 心	心理学	しんりがく	mind	-
 歴	歴史	れきし	passage of time	-
 史	歴史	れきし	record	-
+婚	結婚	けっこん	marriage	-
+練	練習	れんしゅう	train	-
+習	練習	れんしゅう	learn	-
+球	野球	やきゅう	ball	-
+試	試合	しあい	test	-
+合	試合	しあい	each other	-
+皆	皆	みんな	everybody	-
+昔	昔	むかし	long ago	-
+暇	暇	ひま	free time	-
+財	財布	さいふ	money	-
+実	実は…	じつは…	truth	-

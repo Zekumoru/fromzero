@@ -30,6 +30,7 @@ GRAMMAR_KANJI = frozenset(
     "広狭多少遠近甘苦酸優痛綺麗便利効"
     "洗拾死運嗅打殺消凄寝"
     "寂嬉楽難簡単見聞観聴"
+    "故婚質問電宿題事勉強練習旅物野球"
 )
 COLUMNS = ("Front", "Back", "Tags", "Deck")
 
