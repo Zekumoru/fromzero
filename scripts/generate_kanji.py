@@ -31,6 +31,7 @@ GRAMMAR_KANJI = frozenset(
     "洗拾死運嗅打殺消凄寝"
     "寂嬉楽難簡単見聞観聴"
     "故婚質問電宿題事勉強練習旅物野球"
+    "眠遅早起坊"
 )
 COLUMNS = ("Front", "Back", "Tags", "Deck")
 

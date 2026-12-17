@@ -257,6 +257,7 @@ Kanji	Word	Reading	Gloss	Note
 時	～時	～じ	o'clock	-
 時	時々	ときどき	time	-
 時	時間	じかん	time	-
+時	何時間	なんじかん	hour	-
 計	時計	とけい	measure	-
 靴	靴	くつ	shoes	-
 新	新聞	しんぶん	new	lexicalized
@@ -271,7 +272,7 @@ Kanji	Word	Reading	Gloss	Note
 嫌	嫌	いや	unpleasant	-
 大	大好き	だいすき	greatly	-
 大	大きい	おおきい	big	-
-大	大根	だいこん	large	-
+大	大抵	たいてい	largely	-
 大	大丈夫	だいじょうぶ	great	lexicalized
 大	大学	だいがく	higher	-
 買	買い物	かいもの	buying	-
@@ -329,6 +330,7 @@ Kanji	Word	Reading	Gloss	Note
 中	中国	ちゅうごく	middle	-
 中	中華料理	ちゅうかりょうり	central	-
 良	良い	いい／よい	good	-
+良	良かった	よかった	good	-
 小	小さい	ちいさい	small	-
 小	犬小屋	いぬごや	small	-
 小	小説	しょうせつ	minor	lexicalized
@@ -405,6 +407,7 @@ Kanji	Word	Reading	Gloss	Note
 後	明後日	あさって	after	-
 後	午後	ごご	after	-
 後	後ろ	うしろ	back	-
+後	～の後に	～のあとに	after	-
 週	先週	せんしゅう	week	-
 週	毎週	まいしゅう	week	-
 来	来週	らいしゅう	coming	-
@@ -451,6 +454,7 @@ Kanji	Word	Reading	Gloss	Note
 上	右上	みぎうえ	above	-
 下	下	した	down	-
 下	左下	ひだりした	below	-
+下	気を付けて下さい。	きをつけてください。	please	-
 北	北	きた	north	-
 東	東	ひがし	east	-
 南	南	みなみ	south	-
@@ -586,6 +590,7 @@ Kanji	Word	Reading	Gloss	Note
 間	間	あいだ	between	-
 間	時間	じかん	interval	-
 間	人間	にんげん	among	lexicalized
+間	何時間	なんじかん	duration	-
 場	場所	ばしょ	place	-
 場	職場	しょくば	place	-
 所	場所	ばしょ	location	-
@@ -628,6 +633,7 @@ Kanji	Word	Reading	Gloss	Note
 病	病院	びょういん	illness	-
 気	病気	びょうき	condition	-
 気	浮気	うわき	attention	lexicalized
+気	気を付けて下さい。	きをつけてください。	attention	-
 徒	生徒	せいと	follower	-
 客	お客様	おきゃくさま	customer	-
 客	お客さん	おきゃくさん	guest	-
@@ -715,7 +721,8 @@ Kanji	Word	Reading	Gloss	Note
 地	地震	じしん	ground	-
 説	小説	しょうせつ	tale	lexicalized
 丸	丸	まる	circle	-
-頃	～頃	～ごろ	about/around	-
+頃	～頃	～ごろ	about	-
+頃	何時頃	なんじごろ	around	-
 入	入口	いりぐち	enter	-
 符	切符	きっぷ	token	-
 案	案内所	あんないじょ	plan	lexicalized
@@ -807,6 +814,7 @@ Kanji	Word	Reading	Gloss	Note
 凄	凄い	すごい	terrible	-
 夕	夕べ	ゆうべ	evening	-
 寝	寝る	ねる	sleep	-
+寝	寝坊する	ねぼうする	sleep	-
 嵐	嵐	あらし	storm	-
 雲	雲	くも	clouds	-
 川	川	かわ	river	-
@@ -840,3 +848,13 @@ Kanji	Word	Reading	Gloss	Note
 暇	暇	ひま	free time	-
 財	財布	さいふ	money	-
 実	実は…	じつは…	truth	-
+抵	大抵	たいてい	roughly	-
+眠	眠い	ねむい	sleepy	-
+遅	遅い	おそい	late	-
+遅	遅れる	おくれる	be late	-
+早	早い	はやい	early	-
+付	気を付けて下さい。	きをつけてください。	attach	lexicalized
+起	起きる	おきる	get up	-
+坊	寝坊する	ねぼうする	person suffix	lexicalized
+是	是非	ぜひ	right	lexicalized
+非	是非	ぜひ	wrong	lexicalized
