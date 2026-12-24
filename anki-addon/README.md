@@ -1,5 +1,19 @@
 # JFZ Study Companion for Anki Desktop
 
+## 2.3.0 · Optional JFZ Kanji review uploads on macOS
+
+Install [jfz-study-companion.ankiaddon](../dist/jfz-study-companion.ankiaddon) via **Tools → Add-ons → Install from file** and restart Anki. Upgrading from 2.2.1 needs no Setup, TSV import, or full sync. Select the profile containing your JFZ decks.
+
+1. Choose **Tools → JFZ Study Companion → Connect JFZ Kanji** and confirm. Anki copies a temporary public pairing request and opens the private [JFZ Kanji site](https://jfz-kanji-zeku.zekumoru-dgh.chatgpt.site/?connect=anki).
+2. Sign in if needed. If the pairing window did not open, select **your avatar → Anki Desktop**. Paste the request made by your Mac and select **Pair Mac**. Only use requests created on your own Mac.
+3. Choose **Copy code**, paste it into the waiting Anki dialog, then select **OK**. Approve macOS Keychain access if prompted. The first upload starts immediately. The site supports one paired profile at a time.
+
+Anki Desktop sends a read-only copy of forward JFZ Kanji answers after collection sync. After studying on a phone or AnkiWeb, sync Desktop to bring those reviews in. **Upload kanji reviews now** sends the current local history without starting AnkiWeb sync. An upload while quitting is best effort. The next sync retries from the complete history, and the site ignores duplicate timestamps. Check the last upload under **avatar → Anki Desktop**. Switching to the trainer tab or reloading it refreshes the data.
+
+Only the glyph, review timestamp, rating and review type are sent. The site merges with its existing card library. Brand-new characters need the corresponding library entries and artwork before their reviews can appear. Deleted or undone reviews already uploaded are not automatically removed. No card HTML, vocabulary, reverse cards, Anki credentials or media are uploaded. The trainer keeps its own practice history and never writes back to Anki.
+
+Access is off by default. Pairing uses the Mac's built-in OpenSSL and stores credentials in the login Keychain, scoped to the current profile folder. **Disconnect JFZ Kanji** in Anki removes local access. Use **Disconnect Desktop** on the site to revoke its upload key, including for a lost Mac. Re-pairing replaces the old upload key. Neither action removes review history. Moving or renaming a profile requires pairing again.
+
 ## Update an existing six-deck installation
 
 For **2.2.1 Kanji Words Reversed**, install the archive, restart Anki and run **Tools → JFZ Study Companion → Setup / initialize note types** once, then sync. The answer template reuses the animated word already on the note. Upgrading from 2.2.0 requires no TSV import, new fields or manual media copies.
@@ -69,3 +83,4 @@ PYTHONPATH=/Applications/Anki.app/Contents/Resources/app_packages /opt/homebrew/
 ```
 
 This uses a disposable collection and never opens your live profile.
+Run `anki-addon/verify_trainer.py` in the same environment to check review selection, pairing and simulated upload failures.

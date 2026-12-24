@@ -7,6 +7,7 @@ from aqt.operations import CollectionOp
 from aqt.qt import qconnect
 from aqt.utils import showInfo, showWarning, tooltip
 
+from .desktop import DesktopLink
 from .collection import KANJI_MODEL, VOCAB_MODEL, RefreshResult, refresh, setup_and_refresh
 
 
@@ -28,6 +29,8 @@ class StudyCompanionAddon:
         qconnect(setup.triggered, lambda: self.request(setup=True, manual=True))
         qconnect(rebuild.triggered, lambda: self.request(manual=True))
 
+        self.desktop = DesktopLink(window, menu)
+
         gui_hooks.top_toolbar_did_init_links.append(self.toolbar_links)
         gui_hooks.collection_did_load.append(self.collection_loaded)
         gui_hooks.profile_will_close.append(self.profile_closing)
@@ -43,10 +46,12 @@ class StudyCompanionAddon:
         ))
 
     def collection_loaded(self, _col):
+        self.desktop.closing = False
         self.closing = False
         self.request()
 
     def profile_closing(self):
+        self.desktop.closing = True
         self.closing = True
         self.pending = self.setup_pending = self.manual_pending = False
         self.undo_step = 0
@@ -58,6 +63,7 @@ class StudyCompanionAddon:
     def sync_finished(self):
         self.syncing = False
         self.request()
+        self.desktop.run(closing=self.closing)
 
     def card_answered(self, _reviewer, card, _ease):
         if not self.syncing and card.note_type()["name"] in (KANJI_MODEL, VOCAB_MODEL):
