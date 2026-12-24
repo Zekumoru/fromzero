@@ -30,9 +30,16 @@ with tempfile.TemporaryDirectory() as root:
                            1700000000000 + 10*i + card.ord, card.id, -1, 1, 1, 0, 0, 5000, 1)
     col.db.execute("insert into revlog values (?,?,?,?,?,?,?,?,?)",
                    1700000000999, note.cards()[0].id, -1, 0, 1, 0, 0, 0, 4)
+    # A mature card due tomorrow and a short-interval card due on the same day.
+    for cid, days in col.db.all("select cid, case id when 1700000000000 then 60 else 2 end "
+                                "from revlog where id in (1700000000000,1700000000010)"):
+        col.db.execute("update cards set ivl=?,due=?,type=2,queue=2 where id=?", days, col.sched.today+1, cid)
+    col.db.execute("insert into revlog select 1699999999000,cid,-1,3,7,0,0,5000,1 "
+                   "from revlog where id=1700000000000")
     before = col.db.all("select * from cards")
     rows = t.events(col)
-    assert rows == [[1700000000000, "一", 1, 1], [1700000000010, "食", 1, 1]], rows
+    assert rows == [[1699999999000, "一", 3, 1], [1700000000000, "一", 1, 1, 60],
+                    [1700000000010, "食", 1, 1, 2]], rows
     assert before == col.db.all("select * from cards")
     col.close()
 
@@ -57,8 +64,8 @@ with patch.object(t.requests, "post") as post:
     response.json.return_value = {"format": 1, "added": 1, "missing": []}
     post.return_value = response
     with patch.object(t, "BATCH", 1):
-        assert t.upload(rows, sample) == (2, 0)
-    assert post.call_count == 2
+        assert t.upload(rows, sample) == (len(rows), 0)
+    assert post.call_count == len(rows)
     for i, call in enumerate(post.call_args_list):
         assert call.args == (t.SITE + "/api/anki/sync",)
         assert call.kwargs["allow_redirects"] is False

@@ -35,7 +35,7 @@ class DesktopLink:
     def connect(self):
         if self.busy or not self.window.col:
             return tooltip("Wait for the current operation to finish.")
-        if not askUser("Send forward JFZ Kanji review times, characters, grades and review types "
+        if not askUser("Send forward JFZ Kanji review times, characters, grades, review types and current intervals "
                        "to your private JFZ Kanji site after Desktop sync?\n\n"
                        "The pairing request will be copied to the clipboard. "
                        "Paste it into the site, then copy the encrypted code back here.",

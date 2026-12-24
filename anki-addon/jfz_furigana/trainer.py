@@ -24,14 +24,15 @@ def events(col):
     # No note HTML, personal tags, deck names or Anki IDs other than revlog time
     # are included in the HTTP request.
     rows = col.db.all("""
-        SELECT c.id,n.flds FROM cards c
+        SELECT c.id,n.flds,c.ivl FROM cards c
         JOIN notes n ON n.id=c.nid JOIN notetypes nt ON nt.id=n.mid
         JOIN decks d ON d.id=CASE WHEN c.odid!=0 THEN c.odid ELSE c.did END
         WHERE c.ord=0 AND nt.name=? AND (d.name=? OR d.name LIKE ?)
         """, KANJI_MODEL, KANJI_DECK, KANJI_DECK + "\x1f%")
     glyphs = {}
     seen = set()
-    for cid, fields in rows:
+    intervals = {}
+    for cid, fields, interval in rows:
         match = SVG_SOURCE.search(fields.split("\x1f", 1)[0])
         if not match:
             continue
@@ -40,6 +41,7 @@ def events(col):
             raise TrainerError("Duplicate forward kanji. Check the source deck before uploading.")
         seen.add(glyph)
         glyphs[cid] = glyph
+        intervals[glyph] = interval
     if not glyphs:
         raise TrainerError("No forward JFZ Kanji cards found in this profile.")
     records = []
@@ -52,7 +54,15 @@ def events(col):
             "AND ease BETWEEN 1 AND 4 AND type BETWEEN 0 AND 3", *chunk
         ):
             records.append([t, glyphs[cid], ease, kind])
-    return sorted(records)
+    # Attach the current interval (days) only to the most recent answer.
+    # Resending that same answer also backfills intervals on pre-2.4 imports.
+    records.sort()
+    pending = set(intervals)
+    for row in reversed(records):
+        if row[1] in pending:
+            row.append(intervals[row[1]])
+            pending.remove(row[1])
+    return records
 
 
 def pairing_request():
